@@ -69,13 +69,34 @@
     else document.documentElement.setAttribute("data-theme", $themeName);
   });
 
+  const favicons: Record<string, { svg: string; png: string; ico: string }> = {
+    connected: {
+      svg: "./favicon.svg",
+      png: "./favicon-96x96.png",
+      ico: "./favicon.ico",
+    },
+    connecting: {
+      svg: "./favicon-connecting.svg",
+      png: "./favicon-96x96-connecting.png",
+      ico: "./favicon-connecting.ico",
+    },
+    disconnected: {
+      svg: "./favicon-disconnected.svg",
+      png: "./favicon-96x96-disconnected.png",
+      ico: "./favicon-disconnected.ico",
+    },
+  };
+
   $effect(() => {
-    if (checking || unavailable || $loginRequired) {
-      document.title = $appTitle;
-      return;
-    }
-    const icon = $connectionState === "connecting" ? "🟡" : $connectionState === "connected" ? "🟢" : "🔴";
-    document.title = `${icon} ${$appTitle}`;
+    document.title = $appTitle;
+
+    const icons = favicons[$connectionState] ?? favicons.disconnected;
+    const svgLink = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
+    if (svgLink) svgLink.href = icons.svg;
+    const pngLink = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/png"]');
+    if (pngLink) pngLink.href = icons.png;
+    const icoLink = document.querySelector<HTMLLinkElement>('link[rel="shortcut icon"]');
+    if (icoLink) icoLink.href = icons.ico;
   });
 
   function openSignIn(dialog: HTMLDialogElement) {
