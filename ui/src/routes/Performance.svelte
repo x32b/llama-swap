@@ -327,17 +327,17 @@
   {:else}
     <!-- GPUs -->
     <section class="space-y-2">
-      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h3 class="text-sm font-semibold uppercase tracking-wide text-muted-foreground">GPU</h3>
+      <div class="flex min-w-0 items-baseline gap-x-3">
+        <h3 class="shrink-0 text-sm font-semibold uppercase tracking-wide text-muted-foreground">GPU</h3>
         {#if gpuRows.length}
-          <span class="text-sm text-foreground">{gpuSummary.label}</span>
-          {#if gpuSummary.mem}<span class="text-sm tabular-nums text-muted-foreground">{gpuSummary.mem}</span>{/if}
-          {#if gpuSummary.power}<span class="text-sm tabular-nums text-muted-foreground">{gpuSummary.power}</span>{/if}
+          <span class="shrink-0 text-sm text-foreground">{gpuSummary.label}</span>
+          {#if gpuSummary.mem}<span class="shrink-0 text-sm tabular-nums text-muted-foreground">{gpuSummary.mem}</span>{/if}
+          {#if gpuSummary.power}<span class="shrink-0 text-sm tabular-nums text-muted-foreground">{gpuSummary.power}</span>{/if}
         {/if}
         {#if gpuOff}
-          <span class="flex items-center gap-1 self-center text-xs text-muted-foreground" role="status">
-            <PowerOff class="size-3.5" />
-            Мониторинг GPU приостановлен: модели не загружены
+          <span class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground" role="status">
+            <PowerOff class="size-3.5 shrink-0" />
+            <span class="truncate">Мониторинг GPU приостановлен: модели не загружены</span>
           </span>
         {/if}
       </div>
