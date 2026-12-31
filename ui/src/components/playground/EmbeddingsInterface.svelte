@@ -161,11 +161,11 @@
         if (signal.aborted) return;
 
         const data = response.data;
-        if (!data?.length) throw new Error("The response contained no embeddings");
+        if (!data?.length) throw new Error("Ответ не содержит эмбеддингов");
         const vector = (comparison ? data.find(({ index }) => index === 0) : data[0])?.embedding;
         const otherVector = comparison ? data.find(({ index }) => index === 1)?.embedding : undefined;
         if (!Array.isArray(vector) || (comparison && !Array.isArray(otherVector))) {
-          throw new Error("The response contained an invalid embedding vector");
+          throw new Error("Ответ содержит некорректный вектор эмбеддинга");
         }
 
         let pairedArtwork: Promise<EmbeddingArtwork> | undefined;
@@ -238,7 +238,7 @@
 
 {#snippet emptyResult()}
   <div class="text-muted-foreground flex min-h-72 flex-1 items-center justify-center text-sm">
-    {showProgress ? "Waiting for the embedding…" : "Embed some text to see its vector."}
+    {showProgress ? "Ожидание эмбеддинга…" : "Введите текст, чтобы увидеть его вектор."}
   </div>
 {/snippet}
 
@@ -250,7 +250,7 @@
       <div class="flex">
         <ModelSelector
           bind:value={$selectedModelStore}
-          placeholder="Select an embedding model..."
+          placeholder="Выберите модель эмбеддингов..."
           disabled={showProgress}
           match={matcher}
         />
@@ -260,24 +260,24 @@
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
           <div class="flex items-center gap-2">
             <Switch id="embeddings-auto" bind:checked={auto} />
-            <Label for="embeddings-auto">Auto</Label>
+            <Label for="embeddings-auto">Авто</Label>
           </div>
           {#if $viewStore === "art"}
             <div class="flex items-center gap-2">
               <Switch id="embeddings-split" bind:checked={$splitStore} />
-              <Label for="embeddings-split">Split view</Label>
+              <Label for="embeddings-split">Раздельный просмотр</Label>
             </div>
           {/if}
         </div>
 
         <div class="flex flex-col gap-2">
           {#if split}
-            <Label for="embeddings-input">Embedding A</Label>
+            <Label for="embeddings-input">Эмбеддинг A</Label>
           {/if}
           <Textarea
             id="embeddings-input"
             class={split ? "h-20 resize-none @3xl:h-24" : "h-20 resize-none @3xl:h-48"}
-            placeholder="Text to embed..."
+            placeholder="Текст для эмбеддинга..."
             bind:value={input}
             readonly={isLoading && !auto}
             onkeydown={handleKeyDown}
@@ -286,11 +286,11 @@
 
         {#if split}
           <div class="flex flex-col gap-2">
-            <Label for="embeddings-comparison">Embedding B</Label>
+            <Label for="embeddings-comparison">Эмбеддинг B</Label>
             <Textarea
               id="embeddings-comparison"
               class="h-20 resize-none @3xl:h-24"
-              placeholder="Text to compare..."
+              placeholder="Текст для сравнения..."
               bind:value={comparisonDraft}
               readonly={isLoading && !auto}
               onkeydown={handleKeyDown}
@@ -301,27 +301,27 @@
         <div class="flex flex-col gap-1">
           <div class="flex flex-wrap items-center gap-2 motion-safe:transition-opacity" class:opacity-50={showProgress}>
             <Button onclick={submit} disabled={!hasInput} aria-disabled={isLoading || undefined} aria-keyshortcuts="Shift+Enter">
-              Embed
+              Вычислить
             </Button>
-            <Button variant="outline" onclick={embedRandom} aria-disabled={isLoading || undefined}>Random</Button>
-            <Button variant="outline" onclick={clear} disabled={isCleared} aria-disabled={isLoading || undefined}>Clear</Button>
+            <Button variant="outline" onclick={embedRandom} aria-disabled={isLoading || undefined}>Случайно</Button>
+            <Button variant="outline" onclick={clear} disabled={isCleared} aria-disabled={isLoading || undefined}>Очистить</Button>
           </div>
 
           <div class="flex min-h-7 items-center gap-2">
             {#if showProgress}
               <span class="text-muted-foreground flex items-center gap-2 text-sm" role="status">
                 <LoaderCircle class="size-4 motion-safe:animate-spin" aria-hidden="true" />
-                Embedding…
+                Вычисление эмбеддинга…
               </span>
-              <Button variant="ghost" size="sm" onclick={cancel}>Cancel</Button>
+              <Button variant="ghost" size="sm" onclick={cancel}>Отмена</Button>
             {:else if $error}
               <span class="text-destructive text-sm">{$error}</span>
             {:else if result}
               <span class="text-muted-foreground text-sm">
-                {result.vector.length} dimensions{#if result.usage}, {result.usage.total_tokens} tokens{/if}
+                {result.vector.length} измерений{#if result.usage}, {result.usage.total_tokens} токенов{/if}
               </span>
             {:else if !$selectedModelStore}
-              <span class="text-muted-foreground text-sm">Select a model first</span>
+              <span class="text-muted-foreground text-sm">Сначала выберите модель</span>
             {/if}
           </div>
         </div>
@@ -330,23 +330,23 @@
 
     <div class="flex min-w-0 flex-1 flex-col" aria-busy={isLoading}>
       {#if !$hasListedModels}
-        <EmptyState message="No models configured. Add models to your configuration to use embeddings." />
+        <EmptyState message="Модели не настроены. Добавьте модели в конфигурацию, чтобы использовать эмбеддинги." />
       {:else}
         <Tabs bind:value={$viewStore} class="flex-1">
           <div class="flex items-center gap-2">
             <TabsList variant="line" class="min-w-0 flex-1 justify-start">
-              <TabsTrigger value="art" class="flex-none px-2">Visualization</TabsTrigger>
-              <TabsTrigger value="matrix" class="flex-none px-2">Matrix</TabsTrigger>
-              <TabsTrigger value="numbers" class="flex-none px-2">Numbers</TabsTrigger>
+              <TabsTrigger value="art" class="flex-none px-2">Визуализация</TabsTrigger>
+              <TabsTrigger value="matrix" class="flex-none px-2">Матрица</TabsTrigger>
+              <TabsTrigger value="numbers" class="flex-none px-2">Числа</TabsTrigger>
             </TabsList>
             {#if result}
-              <Button variant="outline" size="sm" aria-label={split ? "Copy embedding A JSON" : "Copy JSON"} onclick={copyVector}>
+              <Button variant="outline" size="sm" aria-label={split ? "Копировать JSON эмбеддинга A" : "Копировать JSON"} onclick={copyVector}>
                 {#if copied}
                   <Check class="size-3.5" />
                 {:else}
                   <Copy class="size-3.5" />
                 {/if}
-                <span class="hidden @md:inline">{copied ? "Copied" : "Copy JSON"}</span>
+                <span class="hidden @md:inline">{copied ? "Скопировано" : "Копировать JSON"}</span>
               </Button>
             {/if}
           </div>

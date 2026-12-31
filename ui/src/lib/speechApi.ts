@@ -26,7 +26,7 @@ export async function generateSpeech(
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Speech API error: ${response.status} - ${errorText}`);
+    throw new Error(`Ошибка API синтеза речи: ${response.status} - ${errorText}`);
   }
 
   return response.blob();

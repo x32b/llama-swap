@@ -41,7 +41,7 @@ export async function copyText(
     previouslyFocused?.focus?.();
     return copied;
   } catch (err) {
-    console.error("Failed to copy:", err);
+    console.error("Не удалось скопировать:", err);
     return false;
   }
 }

@@ -13,7 +13,7 @@ function readThemes(data: EmbeddingEntry[], offset = 0): number[][] {
   const byIndex = new Map(data.map(({ index, embedding }) => [index, embedding]));
   const themes = THEME_PHRASES.map((_, i) => byIndex.get(i + offset));
   if (data.length !== themes.length + offset || byIndex.size !== data.length || !themes.every(Array.isArray)) {
-    throw new Error("The model did not embed every theme");
+    throw new Error("Модель не вычислила эмбеддинги для всех тем");
   }
   return themes;
 }
@@ -26,7 +26,7 @@ export function themeEmbeddings(model: string, responseModel?: string): Promise<
     // Shared between callers, so one of them going away must not abort it.
     themes = embeddings(model, THEME_PHRASES, new AbortController().signal).then((response) => {
       if (responseModel && response.model && response.model !== responseModel) {
-        throw new Error("The text and themes were embedded by different models");
+        throw new Error("Текст и темы были обработаны разными моделями");
       }
       return readThemes(response.data ?? []);
     });
@@ -48,7 +48,7 @@ export async function embedRoutedArtwork(
   const vector = data?.find(({ index }) => index === 0)?.embedding;
   const otherVector = comparison ? data?.find(({ index }) => index === 1)?.embedding : undefined;
   if (!Array.isArray(vector) || (comparison && !Array.isArray(otherVector))) {
-    throw new Error("The response contained an invalid embedding vector");
+    throw new Error("Ответ содержит некорректный вектор эмбеддинга");
   }
   return { vector, comparison: otherVector, themes: readThemes(data, inputs.length) };
 }

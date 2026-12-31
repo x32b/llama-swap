@@ -94,9 +94,9 @@ describe("formatting", () => {
   });
 
   it("formatRate uses SI units", () => {
-    expect(formatRate(964)).toBe("964 B/s");
-    expect(formatRate(3100)).toBe("3.1 kB/s");
-    expect(formatRate(250_000)).toBe("250 kB/s");
+    expect(formatRate(964)).toBe("964 Б/с");
+    expect(formatRate(3100)).toBe("3.1 кБ/с");
+    expect(formatRate(250_000)).toBe("250 кБ/с");
   });
 
   it("shortGpuName drops vendor prefixes", () => {

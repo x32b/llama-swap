@@ -21,20 +21,20 @@
     decode: "var(--diagnostic-purple)",
   };
   const statuses = [
-    { label: "429 rate limits", color: "var(--diagnostic-amber)" },
-    { label: "499 client closed", color: "var(--diagnostic-gray)" },
-    { label: "Other 4xx", color: "var(--diagnostic-purple)" },
+    { label: "429 ограничение частоты", color: "var(--diagnostic-amber)" },
+    { label: "499 клиент закрыл", color: "var(--diagnostic-gray)" },
+    { label: "Прочие 4xx", color: "var(--diagnostic-purple)" },
     { label: "5xx+", color: "var(--diagnostic-red)" },
   ];
-  const speedModes = [{ label: "Prefill", key: "prefill" }, { label: "Decode", key: "decode" }] as const;
-  const errorGroups = [{ label: "Route", key: "routes" }, { label: "Task", key: "tasks" }] as const;
+  const speedModes = [{ label: "Обработка", key: "prefill" }, { label: "Генерация", key: "decode" }] as const;
+  const errorGroups = [{ label: "Маршрут", key: "routes" }, { label: "Задача", key: "tasks" }] as const;
 
   const integer = new Intl.NumberFormat();
   const decimal = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
   const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 2 });
   const asPercent = (value: number) => value > 0 && value < 0.01 ? "<0.01%" : percent.format(value / 100);
-  const asDuration = (value: number) => value >= 1000 ? `${decimal.format(value / 1000)} s` : `${integer.format(value)} ms`;
-  const sampleCount = (n: number) => `${integer.format(n)} ${n === 1 ? "sample" : "samples"}`;
+  const asDuration = (value: number) => value >= 1000 ? `${decimal.format(value / 1000)} с` : `${integer.format(value)} мс`;
+  const sampleCount = (n: number) => `${integer.format(n)} ${n % 10 === 1 && n % 100 !== 11 ? "замер" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "замера" : "замеров"}`;
 
   let speedIndex = $state(0);
   let statusIndex = $state(0);
@@ -46,9 +46,9 @@
     height: 115,
   });
   const ratioCards = [
-    { key: "cache", title: "Cache hit rate", subtitle: "Share of reported input tokens served from cache", numerator: "cached", denominator: "input tokens" },
-    { key: "draft", title: "Speculative decoding acceptance", subtitle: "Share of reported draft tokens the model kept", numerator: "accepted", denominator: "draft tokens" },
-    { key: "reasoning", title: "Reasoning share of output", subtitle: "Share of reported output tokens used for reasoning", numerator: "reasoning", denominator: "output tokens" },
+    { key: "cache", title: "Доля попаданий в кэш", subtitle: "Доля учтённых входных токенов, взятых из кэша", numerator: "кэшировано", denominator: "входных токенов" },
+    { key: "draft", title: "Принятие спекулятивного декодирования", subtitle: "Доля учтённых черновых токенов, принятых моделью", numerator: "принято", denominator: "черновых токенов" },
+    { key: "reasoning", title: "Доля рассуждений в выводе", subtitle: "Доля учтённых выходных токенов, потраченных на рассуждения", numerator: "рассуждения", denominator: "выходных токенов" },
   ] as const;
 
   const ratioSeries = (key: Ratio, label: string): TimelineSeries[] => [{
@@ -64,7 +64,7 @@
       const { numerator, denominator } = row[card.key];
       if (!denominator) return [];
       return [{
-        model: row.model || "Unknown model",
+        model: row.model || "Неизвестная модель",
         first: 100 * numerator / denominator,
         detail: `${integer.format(numerator)} ${card.numerator} / ${integer.format(denominator)} ${card.denominator}`,
       }];
@@ -72,14 +72,14 @@
   }
 
   const latencySeries: TimelineSeries[] = $derived([
-    { label: "Median (p50)", color: colors.p50, values: data.buckets.map((row) => row.latency?.p50_ms ?? null) },
-    { label: "95th percentile (p95)", color: colors.p95, values: data.buckets.map((row) => row.latency?.p95_ms ?? null) },
+    { label: "Медиана (p50)", color: colors.p50, values: data.buckets.map((row) => row.latency?.p50_ms ?? null) },
+    { label: "95-й процентиль (p95)", color: colors.p95, values: data.buckets.map((row) => row.latency?.p95_ms ?? null) },
   ]);
   const modelDurations = $derived(data.models.flatMap((row) => {
     if (!row.latency) return [];
     const { samples, p50_ms, p95_ms } = row.latency;
     return [{
-      model: row.model || "Unknown model",
+      model: row.model || "Неизвестная модель",
       first: p50_ms,
       second: p95_ms,
       detail: sampleCount(samples),
@@ -97,7 +97,7 @@
     return {
       label: group.label,
       value: asPercent(100 * errors / group.requests),
-      detail: `${integer.format(errors)} / ${integer.format(group.requests)} requests` +
+      detail: `${integer.format(errors)} / ${integer.format(group.requests)} запросов` +
         (all.length ? ` · ${all.map(([code, count]) => `${code}: ${integer.format(count)}`).join(", ")}` : ""),
       bars: statuses.map((status, i) => ({ color: status.color, value: counts[i] / group.requests })),
     };
@@ -115,7 +115,7 @@
     </div>
     <ActivityTimeline
       {...timeline}
-      emptyMessage={data.buckets.some((row) => row[card.key].denominator > 0) ? undefined : "No requests reported these token counts in this window."}
+      emptyMessage={data.buckets.some((row) => row[card.key].denominator > 0) ? undefined : "В этом окне ни один запрос не сообщил эти объёмы токенов."}
       label={card.title}
       series={ratioSeries(card.key, card.title)}
       maximum={100}
@@ -126,7 +126,7 @@
         : "")}
     />
     {#if compareModels && models.length}
-      <ActivityModelDots label={`${card.title} by model`} valueLabel="Share" rows={models}
+      <ActivityModelDots label={`${card.title} по моделям`} valueLabel="Доля" rows={models}
         maximum={100} format={asPercent} colors={[colors[card.key]]} />
     {/if}
   </Card.Root>
@@ -137,20 +137,20 @@
 
   <Card.Root class="min-w-0 gap-3 p-4 sm:p-5">
     <div>
-      <h2 class="pb-0 text-base font-semibold">Request duration</h2>
-      <p class="text-muted-foreground mt-0.5 text-sm">Median duration and the time within which 95% of requests finished</p>
+      <h2 class="pb-0 text-base font-semibold">Длительность запроса</h2>
+      <p class="text-muted-foreground mt-0.5 text-sm">Медианная длительность и время, за которое завершились 95% запросов</p>
     </div>
     <ActivityTimeline
       {...timeline}
-      emptyMessage={modelDurations.length ? undefined : "No request durations were recorded in this window."}
-      label="Request duration over time"
+      emptyMessage={modelDurations.length ? undefined : "В этом окне не зафиксировано длительностей запросов."}
+      label="Длительность запросов по времени"
       series={latencySeries}
       format={asDuration}
       trend="band"
       notes={data.buckets.map((row) => row.latency ? sampleCount(row.latency.samples) : "")}
     />
     {#if compareModels && modelDurations.length}
-      <ActivityModelDots label="Request duration by model, median / p95" valueLabel="Median / p95" rows={modelDurations}
+      <ActivityModelDots label="Длительность запросов по моделям, медиана / p95" valueLabel="Медиана / p95" rows={modelDurations}
         maximum={durationScale} format={asDuration} colors={[colors.p50, colors.p95]} />
     {/if}
   </Card.Root>
@@ -158,23 +158,23 @@
   <Card.Root class="min-w-0 gap-3 p-4 sm:p-5">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
-        <h2 class="pb-0 text-base font-semibold">Speed vs. prompt size</h2>
-        <p class="text-muted-foreground mt-0.5 text-sm">Speed distribution by uncached input tokens</p>
+        <h2 class="pb-0 text-base font-semibold">Скорость в зависимости от размера промпта</h2>
+        <p class="text-muted-foreground mt-0.5 text-sm">Распределение скорости по некэшированным входным токенам</p>
       </div>
       <SegmentedControl items={speedModes} selected={speedIndex} onSelect={(i) => speedIndex = i} />
     </div>
     {#if data.prompt_sizes.some((size) => size[speedModes[speedIndex].key].samples > 0)}
       <ActivitySpeedDistribution sizes={data.prompt_sizes} mode={speedModes[speedIndex].key} color={colors[speedModes[speedIndex].key]} />
     {:else}
-      <p class="text-muted-foreground py-4 text-sm">No requests reported both uncached input size and this speed.</p>
+      <p class="text-muted-foreground py-4 text-sm">Ни один запрос не сообщил одновременно размер некэшированного ввода и эту скорость.</p>
     {/if}
   </Card.Root>
 
   <Card.Root class="min-w-0 gap-3 p-4 sm:p-5">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
-        <h2 class="pb-0 text-base font-semibold">HTTP error rate</h2>
-        <p class="text-muted-foreground mt-0.5 text-sm">Error responses as a share of recorded requests</p>
+        <h2 class="pb-0 text-base font-semibold">Доля HTTP-ошибок</h2>
+        <p class="text-muted-foreground mt-0.5 text-sm">Доля ответов с ошибкой среди записанных запросов</p>
       </div>
       <SegmentedControl items={errorGroups} selected={statusIndex} onSelect={(i) => statusIndex = i} />
     </div>
@@ -184,9 +184,9 @@
           <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-[2px]" style:background={status.color}></span>{status.label}</span>
         {/each}
       </div>
-      <ActivityComparison label={`HTTP error rate by ${errorGroups[statusIndex].label.toLowerCase()}`} rows={statusRows} scroll />
+      <ActivityComparison label={`Доля HTTP-ошибок: ${errorGroups[statusIndex].label.toLowerCase()}`} rows={statusRows} scroll />
     {:else}
-      <p class="text-muted-foreground py-4 text-sm">No requests were recorded in this window.</p>
+      <p class="text-muted-foreground py-4 text-sm">В этом окне не записано ни одного запроса.</p>
     {/if}
   </Card.Root>
 

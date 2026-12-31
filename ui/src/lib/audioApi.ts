@@ -20,7 +20,7 @@ export async function transcribeAudio(
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Audio API error: ${response.status} - ${errorText}`);
+    throw new Error(`Ошибка API транскрипции: ${response.status} - ${errorText}`);
   }
 
   return response.json();

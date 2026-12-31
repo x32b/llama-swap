@@ -26,7 +26,7 @@
     type ModelsDashTab,
   } from "../stores/modelDisplay";
   import { listCapabilityBadges, capabilityBadgeClass } from "../lib/capabilities";
-  import { groupModelsByClass, modelClassLabels, sectionStatusDotColor } from "../lib/modelClasses";
+  import { groupModelsByClass, modelClassLabels, modelStatusLabel, sectionStatusDotColor } from "../lib/modelClasses";
   import type { Model, PeerStatus, Profile } from "../lib/types";
   import ModelLoadButton from "../components/ModelLoadButton.svelte";
   import ModelLockButton from "../components/ModelLockButton.svelte";
@@ -77,10 +77,10 @@
 
   function peerRefreshTitle(peerID: string): string {
     const catalog = peerStatus[peerID]?.catalog;
-    if (!catalog) return "No model rules; this peer's models are listed in the config";
-    const parts = ["Refresh models from this peer"];
-    if (catalog.fetchedAt) parts.push(`Last fetched ${new Date(catalog.fetchedAt).toLocaleString()}`);
-    if (catalog.lastError) parts.push(`Last error: ${catalog.lastError}`);
+    if (!catalog) return "Нет правил моделей; модели этого узла перечислены в конфиге";
+    const parts = ["Обновить модели с этого узла"];
+    if (catalog.fetchedAt) parts.push(`Последнее получение: ${new Date(catalog.fetchedAt).toLocaleString()}`);
+    if (catalog.lastError) parts.push(`Последняя ошибка: ${catalog.lastError}`);
     return parts.join("\n");
   }
 
@@ -130,11 +130,11 @@
   // overwriting the stored choice, so it comes back once it has content again.
   let tabs = $derived.by(() => {
     const list: { id: ModelsDashTab; label: string; count: number }[] = [];
-    if (localModels.length > 0) list.push({ id: "local", label: "Local", count: localModels.length });
-    if (peerGroups.length > 0) list.push({ id: "peers", label: "Peers", count: peerModels.length });
-    if ($selectorModels.length > 0) list.push({ id: "selectors", label: "Selectors", count: $selectorModels.length });
-    if ($profiles.length > 0) list.push({ id: "profiles", label: "Profiles", count: $profiles.length });
-    if (list.length === 0) list.push({ id: "local", label: "Local", count: 0 });
+    if (localModels.length > 0) list.push({ id: "local", label: "Локальные", count: localModels.length });
+    if (peerGroups.length > 0) list.push({ id: "peers", label: "Узлы", count: peerModels.length });
+    if ($selectorModels.length > 0) list.push({ id: "selectors", label: "Селекторы", count: $selectorModels.length });
+    if ($profiles.length > 0) list.push({ id: "profiles", label: "Профили", count: $profiles.length });
+    if (list.length === 0) list.push({ id: "local", label: "Локальные", count: 0 });
     return list;
   });
   let currentTab = $derived<ModelsDashTab>(
@@ -233,7 +233,7 @@
     </a>
     {#if locked}
       <Tag class="border-warning/40 bg-warning/15 text-warning inline-flex shrink-0 items-center gap-1 border px-1.5 text-[0.625rem] uppercase">
-        <Lock class="size-3" aria-hidden="true" />Locked
+        <Lock class="size-3" aria-hidden="true" />Заблокирована
       </Tag>
     {/if}
     {#if $showCapabilityTags}
@@ -247,10 +247,10 @@
       {/if}
     {/if}
     <span class="text-muted-foreground text-xs uppercase tracking-wide">
-      {model.state}{#if percent !== undefined}&nbsp;<span class="tabular-nums">{percent}%</span>{/if}
+      {modelStatusLabel(model.state)}{#if percent !== undefined}&nbsp;<span class="tabular-nums">{percent}%</span>{/if}
     </span>
     {#if model.unlisted}
-      <Tag class="px-1.5 text-[0.625rem] uppercase">unlisted</Tag>
+      <Tag class="px-1.5 text-[0.625rem] uppercase">не в списке</Tag>
     {/if}
     {#if !model.peerID}
       <a
@@ -258,8 +258,8 @@
         target="_blank"
         rel="noopener noreferrer"
         class="text-muted-foreground hover:text-foreground"
-        title="Open model server"
-        aria-label="Open model server"
+        title="Открыть сервер моделей"
+        aria-label="Открыть сервер моделей"
       >
         <ExternalLink class="size-4" />
       </a>
@@ -289,7 +289,7 @@
         <span
           class={`size-2.5 shrink-0 rounded-full ${sectionStatusDotColor(sectionModels)}`}
           role="img"
-          aria-label={`${readyCount} of ${sectionModels.length} ready`}
+          aria-label={`готово ${readyCount} из ${sectionModels.length}`}
         ></span>
         <Card.Title class="text-sm">{title}</Card.Title>
         <span class="text-muted-foreground text-xs">{sectionModels.length}</span>
@@ -303,7 +303,7 @@
       <Card.Content class="p-0">
       {#if sectionModels.length === 0}
         <div class="text-muted-foreground px-3 py-6 sm:px-4 text-center text-sm">
-          No {title.toLowerCase()} available
+          Нет доступных моделей в разделе «{title.toLowerCase()}»
         </div>
       {:else}
         <div class="divide-y">
@@ -322,7 +322,7 @@
     <Card.Content class="p-0">
     {#if peerGroups.length === 0}
       <div class="text-muted-foreground px-3 py-6 sm:px-4 text-center text-sm">
-        No peer models available
+        Модели узлов отсутствуют
       </div>
     {:else}
       <div class="divide-y">
@@ -356,7 +356,7 @@
                 onclick={() => handleRefreshPeer(group.peerID)}
                 disabled={refreshing || !peerStatus[group.peerID]?.catalog}
                 title={peerRefreshTitle(group.peerID)}
-                aria-label={`Refresh models from ${group.peerID}`}
+                aria-label={`Обновить модели с ${group.peerID}`}
               >
                 <RefreshCw class={`size-3.5 ${refreshing ? "animate-spin" : ""}`} />
               </Button>
@@ -367,7 +367,7 @@
                   {@render modelRow(model, true)}
                 {:else}
                   <div class="text-muted-foreground py-3 pr-3 pl-9 text-sm sm:pr-4 sm:pl-10">
-                    No models from this peer
+                    Нет моделей от этого узла
                   </div>
                 {/each}
               </div>
@@ -396,7 +396,7 @@
                 </div>
               {/if}
               <div class="text-muted-foreground flex flex-wrap items-center gap-x-1 text-xs">
-                <span>targets:</span>
+                <span>цели:</span>
                 {#each selector.targets ?? [] as target, i (target)}
                   {#if i > 0}<span>,</span>{/if}
                   <a
@@ -411,7 +411,7 @@
               <Tag>spillover {selector.spillover}</Tag>
             {/if}
             {#if selector.strategy === "fit" && selector.noEvict}
-              <Tag>no evict</Tag>
+              <Tag>без вытеснения</Tag>
             {/if}
             <Tag class="px-1.5 text-[0.625rem] uppercase">{selector.strategy}</Tag>
           </div>
@@ -426,7 +426,7 @@
     <div class="text-destructive text-sm" role="alert">{profileError}</div>
   {/if}
   {#if !$activeProfile}
-    <div class="text-muted-foreground text-sm">No profile is active. Activate one to pin its models.</div>
+    <div class="text-muted-foreground text-sm">Нет активного профиля. Активируйте профиль, чтобы закрепить его модели.</div>
   {/if}
   {#each $profiles as profile (profile.id)}
     {@const active = profile.id === $activeProfile}
@@ -438,10 +438,10 @@
             <span class="flex min-w-0 items-center gap-2">
               <Card.Title class="truncate text-sm">{profile.id}</Card.Title>
               {#if active}
-                <Tag class="bg-success/15 text-success">Active</Tag>
+                <Tag class="bg-success/15 text-success">Активный</Tag>
               {/if}
               <span class="text-muted-foreground text-xs">
-                {mappings.length} {mappings.length === 1 ? "mapping" : "mappings"}
+                {mappings.length} {mappings.length === 1 ? "сопоставление" : "сопоставления"}
               </span>
             </span>
             {#if profile.description}
@@ -454,25 +454,25 @@
             class="shrink-0"
             disabled={$pendingProfileSwitch !== undefined}
             onclick={() => handleSetProfile(active ? null : profile.id)}
-            title={active ? "Deactivate this profile" : "Make this the active profile"}
+            title={active ? "Отключить этот профиль" : "Сделать этот профиль активным"}
           >
             {#if $pendingProfileSwitch !== undefined && ($pendingProfileSwitch === profile.id || (active && $pendingProfileSwitch === null))}
               <Loader2 class="size-3.5 animate-spin" />
             {/if}
-            {active ? "Deactivate" : "Activate"}
+            {active ? "Отключить" : "Активировать"}
           </Button>
         </div>
       </Card.Header>
       <Card.Content class="p-0">
         {#if mappings.length === 0}
-          <div class="text-muted-foreground px-3 py-4 text-center text-sm sm:px-4">No mappings</div>
+          <div class="text-muted-foreground px-3 py-4 text-center text-sm sm:px-4">Нет сопоставлений</div>
         {:else}
           <div class="divide-y">
             {#each mappings as [modelID, target] (modelID)}
               {@const targetModel = target ? findModel(target) : undefined}
               <div class="hover:bg-muted/50 flex items-center gap-3 px-3 py-2.5 sm:px-4 has-[>button]:py-1.5">
                 {#if targetModel && !targetModel.peerID}
-                  <span class={`size-2.5 shrink-0 rounded-full ${statusDotColor(targetModel)}`} role="img" aria-label={`Model ${targetModel.state}`}></span>
+                  <span class={`size-2.5 shrink-0 rounded-full ${statusDotColor(targetModel)}`} role="img" aria-label={`Модель: ${modelStatusLabel(targetModel.state)}`}></span>
                 {/if}
                 <span class="max-w-[45%] truncate text-sm font-medium">{modelID}</span>
                 <span class="text-muted-foreground text-xs" aria-hidden="true">→</span>
@@ -490,7 +490,7 @@
                     <span class="min-w-0 truncate text-sm">{target}</span>
                   {/if}
                 {:else}
-                  <Tag class="px-1.5 text-[0.625rem] uppercase">disabled</Tag>
+                  <Tag class="px-1.5 text-[0.625rem] uppercase">отключено</Tag>
                 {/if}
               </div>
             {/each}
@@ -505,28 +505,28 @@
   <DropdownMenu.Root>
     <DropdownMenu.Trigger
       class="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-7 items-center justify-center rounded-lg"
-      title="Display options"
-      aria-label="Display options"
+      title="Параметры отображения"
+      aria-label="Параметры отображения"
     >
       <SlidersHorizontal class="size-4" />
     </DropdownMenu.Trigger>
     <DropdownMenu.Content align="end" class="min-w-[14rem]">
       <DropdownMenu.Label class="text-xs font-medium uppercase tracking-wider">
-        Display Options
+        Параметры отображения
       </DropdownMenu.Label>
       <DropdownMenu.CheckboxItem
         checked={$groupByClass}
         onCheckedChange={(v) => groupByClass.set(!!v)}
         closeOnSelect={false}
       >
-        <span class="flex-1">Categories</span>
+        <span class="flex-1">Категории</span>
       </DropdownMenu.CheckboxItem>
       <DropdownMenu.CheckboxItem
         checked={$showUnlisted}
         onCheckedChange={(v) => showUnlisted.set(!!v)}
         closeOnSelect={false}
       >
-        <span class="flex-1">Show unlisted models</span>
+        <span class="flex-1">Показывать модели не в списке</span>
         <span class="text-muted-foreground text-xs">
           ({$models.filter((m) => m.unlisted).length})
         </span>
@@ -541,12 +541,12 @@
       <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <div class="flex min-w-0 items-center gap-2">
           <Boxes class="size-5 shrink-0" />
-          <Card.Title class="text-lg">Models</Card.Title>
+          <Card.Title class="text-lg">Модели</Card.Title>
           <span class="text-muted-foreground truncate text-sm">
-            ({visibleModels.length} of {$models.length})
+            ({visibleModels.length} из {$models.length})
           </span>
           <span class="text-muted-foreground text-xs uppercase tracking-wide">
-            {readyCount} ready
+            Готово: {readyCount}
           </span>
         </div>
         <div class="flex items-center gap-2 sm:ml-auto">
@@ -557,8 +557,8 @@
             onclick={handleTogglePause}
             disabled={togglingPause}
             title={$inferencePaused
-              ? "Unlock inference"
-              : "Lock all models and reject inference requests until unlocked"}
+              ? "Разблокировать генерацию"
+              : "Заблокировать все модели и отклонять запросы на генерацию до разблокировки"}
           >
             {#if togglingPause}
               <Loader2 class="size-3.5 animate-spin" />
@@ -567,7 +567,7 @@
             {:else}
               <LockOpen class="size-3.5" />
             {/if}
-            {$inferencePaused ? "Unlock" : "Lock"}
+            {$inferencePaused ? "Разблокировать" : "Заблокировать"}
           </Button>
           <Button
             variant="outline"
@@ -581,7 +581,7 @@
             {:else}
               <PowerOff class="size-3.5" />
             {/if}
-            Unload All
+            Выгрузить все
           </Button>
           {@render displayOptions()}
         </div>
@@ -605,7 +605,7 @@
     <TabsContent value="local" class="mt-2 flex flex-col gap-3 sm:gap-4">
       {#if $groupByClass}
         {#if localClassGroups.length === 0}
-          {@render modelSection("local", "Local models", localModels)}
+          {@render modelSection("local", "Локальные модели", localModels)}
         {:else}
           {#each localClassGroups as group (group.class)}
             {@render modelSection(
@@ -616,7 +616,7 @@
           {/each}
         {/if}
       {:else}
-        {@render modelSection("local", "Local models", sortedLocalModels)}
+        {@render modelSection("local", "Локальные модели", sortedLocalModels)}
       {/if}
     </TabsContent>
 

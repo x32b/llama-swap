@@ -27,7 +27,7 @@ export async function generateImage(
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Image API error: ${response.status} - ${errorText}`);
+    throw new Error(`Ошибка API генерации изображений: ${response.status} - ${errorText}`);
   }
 
   return response.json();

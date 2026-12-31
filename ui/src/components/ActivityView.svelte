@@ -22,11 +22,11 @@
   const preferencePrefix = storagePrefix === "activity" ? "activity" : "model-detail-activity";
 
   const windows = [
-    { label: "1h", value: "1h" },
-    { label: "12h", value: "12h" },
-    { label: "24h", value: "24h" },
-    { label: "7d", value: "7d" },
-    { label: "30d", value: "30d" },
+    { label: "1 ч", value: "1h" },
+    { label: "12 ч", value: "12h" },
+    { label: "24 ч", value: "24h" },
+    { label: "7 д", value: "7d" },
+    { label: "30 д", value: "30d" },
   ] as const;
   const storedWindow = persistentStore<ActivityWindow>(`${preferencePrefix}-graph-window`, "7d");
   const selectedWindow = $derived(windows.find((window) => window.value === $storedWindow)?.value ?? "7d");
@@ -80,7 +80,7 @@
       } catch (error) {
         if (id !== requestID) return;
         graphError = true;
-        console.error("Failed to refresh activity graphs:", error);
+        console.error("Не удалось обновить графики активности:", error);
       } finally {
         if (id === requestID) graphPending = false;
       }
@@ -94,7 +94,7 @@
       total = activity.total;
       totalPages = activity.total_pages;
     } catch (error) {
-      if (id === requestID) console.error("Failed to refresh activity:", error);
+      if (id === requestID) console.error("Не удалось обновить активность:", error);
     }
   }
 
@@ -142,10 +142,10 @@
 
 <Tabs.Root bind:value={tab} class="gap-4 pb-6">
   <div class="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b pb-3">
-    <Tabs.List aria-label="Activity views">
-      <Tabs.Trigger value="graphs"><ChartNoAxesCombined class="size-4" /> Graphs</Tabs.Trigger>
-      <Tabs.Trigger value="diagnostics">Diagnostics</Tabs.Trigger>
-      <Tabs.Trigger value="table"><Table2 class="size-4" /> Table</Tabs.Trigger>
+    <Tabs.List aria-label="Представления активности">
+      <Tabs.Trigger value="graphs"><ChartNoAxesCombined class="size-4" /> Графики</Tabs.Trigger>
+      <Tabs.Trigger value="diagnostics">Диагностика</Tabs.Trigger>
+      <Tabs.Trigger value="table"><Table2 class="size-4" /> Таблица</Tabs.Trigger>
     </Tabs.List>
 
     <div class="flex flex-wrap items-center gap-2">
@@ -169,12 +169,12 @@
   <Tabs.Content value="graphs" aria-busy={graphPending}>
     {#if overview}
       {#if graphError || $connectionState !== "connected"}
-        <p class="text-muted-foreground mb-3 text-sm" role="status">Showing the last available activity data.</p>
+        <p class="text-muted-foreground mb-3 text-sm" role="status">Показаны последние доступные данные об активности.</p>
       {/if}
       <ActivityGraphs {overview} showModelBreakdown={!modelId} />
     {:else}
       <p class="border-border text-muted-foreground rounded-xl border p-6 text-sm" role="status">
-        {graphError || $connectionState === "disconnected" ? "Activity graphs are unavailable." : "Loading activity graphs…"}
+        {graphError || $connectionState === "disconnected" ? "Графики активности недоступны." : "Загрузка графиков активности…"}
       </p>
     {/if}
   </Tabs.Content>
@@ -182,12 +182,12 @@
   <Tabs.Content value="diagnostics" aria-busy={graphPending}>
     {#if diagnostics}
       {#if graphError || $connectionState !== "connected"}
-        <p class="text-muted-foreground mb-3 text-sm" role="status">Showing the last available activity data.</p>
+        <p class="text-muted-foreground mb-3 text-sm" role="status">Показаны последние доступные данные об активности.</p>
       {/if}
       <ActivityDiagnosticGraphs data={diagnostics} compareModels={!modelId} />
     {:else}
       <p class="border-border text-muted-foreground rounded-xl border p-6 text-sm" role="status">
-        {graphError || $connectionState === "disconnected" ? "Activity diagnostics are unavailable." : "Loading activity diagnostics…"}
+        {graphError || $connectionState === "disconnected" ? "Диагностика активности недоступна." : "Загрузка диагностики активности…"}
       </p>
     {/if}
   </Tabs.Content>
@@ -223,9 +223,9 @@
         storedFilters.set(next);
       }}
       compact={!!modelId}
-      title={modelId ? "Recent Activity" : undefined}
+      title={modelId ? "Недавняя активность" : undefined}
       cardClass={modelId ? undefined : "min-h-[30rem] overflow-auto"}
-      emptyMessage={modelId ? "No activity recorded for this model" : "No activity recorded"}
+      emptyMessage={modelId ? "Для этой модели активность не записана" : "Активность не записана"}
     />
   </Tabs.Content>
 </Tabs.Root>

@@ -30,7 +30,7 @@
     const ext = '.' + file.name.split('.').pop()?.toLowerCase();
 
     if (!ACCEPTED_FORMATS.includes(ext)) {
-      return { valid: false, error: 'Invalid file type. Accepted: MP3, WAV, OGG' };
+      return { valid: false, error: 'Недопустимый тип файла. Поддерживаются: MP3, WAV, OGG' };
     }
 
     return { valid: true };
@@ -46,7 +46,7 @@
         $error = null;
         transcriptionResult = null;
       } else {
-        $error = validation.error || "Invalid file";
+        $error = validation.error || "Недопустимый файл";
         selectedFile = null;
       }
     }
@@ -73,7 +73,7 @@
         $error = null;
         transcriptionResult = null;
       } else {
-        $error = validation.error || "Invalid file";
+        $error = validation.error || "Недопустимый файл";
         selectedFile = null;
       }
     }
@@ -118,7 +118,7 @@
   <div class="shrink-0 flex flex-wrap gap-2 mb-4">
     <ModelSelector
       bind:value={$selectedModelStore}
-      placeholder="Select an audio model..."
+      placeholder="Выберите модель для транскрипции..."
       disabled={isTranscribing}
       match={{ inputModalities: ["audio"], outputModalities: ["text"] }}
     />
@@ -126,29 +126,29 @@
 
   <!-- Empty state for no models configured -->
   {#if !$hasListedModels}
-    <EmptyState message="No models configured. Add models to your configuration to transcribe audio." />
+    <EmptyState message="Модели не настроены. Добавьте модели в конфигурацию для транскрипции аудио." />
   {:else}
     <!-- File upload / Result display area -->
     <div class="flex-1 overflow-auto mb-4 flex items-center justify-center bg-background border border-border rounded-md">
       {#if isTranscribing}
         <div class="text-center text-muted-foreground">
           <div class="inline-block w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mb-2"></div>
-          <p>Transcribing audio...</p>
+          <p>Транскрипция аудио...</p>
         </div>
       {:else if $error}
         <div class="text-center text-red-500 p-4">
-          <p class="font-medium">Error</p>
+          <p class="font-medium">Ошибка</p>
           <p class="text-sm mt-1">{$error}</p>
         </div>
       {:else if transcriptionResult}
         <div class="w-full h-full flex flex-col p-4">
           <div class="flex justify-between items-center mb-2">
-            <h3 class="pb-0 font-medium">Transcription Result</h3>
+            <h3 class="pb-0 font-medium">Результат транскрипции</h3>
             <Button
               variant="outline"
               size="icon-sm"
               onclick={copyToClipboard}
-              title={copied ? 'Copied!' : 'Copy to clipboard'}
+              title={copied ? 'Скопировано!' : 'Копировать в буфер обмена'}
             >
               {#if copied}
                 <Check class="text-success" />
@@ -163,23 +163,23 @@
         </div>
       {:else if selectedFile}
         <div class="text-center text-muted-foreground p-4">
-          <p class="font-medium mb-2">File Selected</p>
+          <p class="font-medium mb-2">Файл выбран</p>
           <p class="text-sm">{selectedFile.name}</p>
           <p class="text-xs mt-1">{formatFileSize(selectedFile.size)}</p>
         </div>
       {:else}
         <div
           role="region"
-          aria-label="Audio file drop zone"
+          aria-label="Область перетаскивания аудиофайла"
           class="w-full h-full flex items-center justify-center text-center text-muted-foreground p-8 {isDragging ? 'bg-primary/10' : ''}"
           ondragover={handleDragOver}
           ondragleave={handleDragLeave}
           ondrop={handleDrop}
         >
           <div>
-            <p class="mb-2">Drag and drop an audio file here</p>
-            <p class="text-sm">or use the Browse button below</p>
-            <p class="text-xs mt-4">Accepted formats: MP3, WAV, OGG</p>
+            <p class="mb-2">Перетащите аудиофайл сюда</p>
+            <p class="text-sm">или воспользуйтесь кнопкой «Выбрать файл» ниже</p>
+            <p class="text-xs mt-4">Поддерживаемые форматы: MP3, WAV, OGG</p>
           </div>
         </div>
       {/if}
@@ -195,19 +195,19 @@
         bind:this={fileInput}
       />
       <Button variant="outline" onclick={() => fileInput?.click()} disabled={isTranscribing}>
-        Browse Files
+        Выбрать файл
       </Button>
       <div class="flex-1"></div>
       {#if isTranscribing}
-        <Button variant="destructive" onclick={cancelTranscription}>Cancel</Button>
+        <Button variant="destructive" onclick={cancelTranscription}>Отмена</Button>
       {:else}
-        <Button onclick={transcribe} disabled={!canTranscribe}>Transcribe</Button>
+        <Button onclick={transcribe} disabled={!canTranscribe}>Транскрибировать</Button>
         <Button
           variant="outline"
           onclick={clearAll}
           disabled={!selectedFile && !transcriptionResult && !$error}
         >
-          Clear
+          Очистить
         </Button>
       {/if}
     </div>

@@ -23,7 +23,7 @@ export const CODE_UNSUPPORTED_PROTOCOL_VERSION = -32022;
 /** The server is running but has no documentation indexed. */
 export class McpUnavailableError extends Error {
   constructor() {
-    super("The MCP endpoint has no documentation indexed");
+    super("В конечной точке MCP нет проиндексированной документации");
     this.name = "McpUnavailableError";
   }
 }
@@ -109,12 +109,12 @@ async function rpc(method: string, params?: unknown, toolName?: string, signal?:
     throw new McpUnavailableError();
   }
   if (!response.ok) {
-    throw new Error(`MCP transport error: ${response.status} - ${await response.text()}`);
+    throw new Error(`Ошибка транспорта MCP: ${response.status} - ${await response.text()}`);
   }
 
   const body = await response.json();
   if (body?.error) {
-    throw new McpError(body.error.code, body.error.message ?? `MCP ${method} failed`);
+    throw new McpError(body.error.code, body.error.message ?? `Не удалось выполнить MCP ${method}`);
   }
   return body?.result;
 }

@@ -24,8 +24,8 @@ export function sessionID(
 }
 
 export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KB", "MB", "GB", "TB"];
+  if (bytes < 1024) return `${bytes} Б`;
+  const units = ["КБ", "МБ", "ГБ", "ТБ"];
   let value = bytes / 1024;
   let unit = units[0];
   for (let i = 1; i < units.length && value >= 1024; i++) {
@@ -44,8 +44,11 @@ export function liveElapsedMs(
 }
 
 export function jobStatus(job: InflightJob): string {
-  if (job.state === "completed") return "waiting for download";
-  if (job.state === "running" && job.progress !== undefined) return `running ${job.progress}%`;
+  if (job.state === "completed") return "ожидание загрузки";
+  if (job.state === "running") {
+    return job.progress !== undefined ? `выполняется ${job.progress}%` : "выполняется";
+  }
+  if (job.state === "queued") return "в очереди";
   return job.state;
 }
 
@@ -54,6 +57,6 @@ export function jobStatus(job: InflightJob): string {
  * stop the server that still has the result.
  */
 export function cancelLabel(job: InflightJob | undefined): string {
-  if (!job) return "Cancel request";
-  return job.state === "completed" ? "Release model (video may be lost)" : "Cancel job";
+  if (!job) return "Отменить запрос";
+  return job.state === "completed" ? "Освободить модель (видео может быть потеряно)" : "Отменить задание";
 }

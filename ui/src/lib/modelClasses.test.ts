@@ -5,6 +5,8 @@ import {
   sectionStatusDotColor,
   MODEL_CLASS_ORDER,
   modelClassLabels,
+  modelStatusLabels,
+  modelStatusLabel,
 } from "./modelClasses";
 import type { Model } from "./types";
 
@@ -215,5 +217,19 @@ describe("class metadata", () => {
     for (const cls of MODEL_CLASS_ORDER) {
       expect(modelClassLabels[cls]).toBeTruthy();
     }
+  });
+});
+
+describe("modelStatusLabel", () => {
+  it("labels every known state", () => {
+    const states = ["ready", "starting", "stopping", "stopped", "shutdown", "unknown"] as const;
+    for (const state of states) {
+      expect(modelStatusLabels[state]).toBeTruthy();
+      expect(modelStatusLabel(state)).toBe(modelStatusLabels[state]);
+    }
+  });
+
+  it("falls back to the raw value for an unknown state", () => {
+    expect(modelStatusLabel("warping" as never)).toBe("warping");
   });
 });

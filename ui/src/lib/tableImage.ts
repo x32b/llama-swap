@@ -46,7 +46,7 @@ export async function elementToPngBlob(
     pixelRatio,
     backgroundColor: resolveBackgroundColor(element),
   });
-  if (!blob) throw new Error("Failed to rasterize table");
+  if (!blob) throw new Error("Не удалось преобразовать таблицу в изображение");
   return blob;
 }
 
@@ -61,7 +61,7 @@ export async function copyPngToClipboard(blob: Blob): Promise<boolean> {
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
     return true;
   } catch (err) {
-    console.error("Failed to copy image:", err);
+    console.error("Не удалось скопировать изображение:", err);
     return false;
   }
 }

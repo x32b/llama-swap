@@ -220,17 +220,17 @@
     const t = activity?.tokens;
     if (!t) return [];
     const rows: [string, string][] = [
-      ["Input", formatTokenCount(t.input_tokens)],
-      ["Output", formatTokenCount(t.output_tokens)],
+      ["Входные", formatTokenCount(t.input_tokens)],
+      ["Выходные", formatTokenCount(t.output_tokens)],
     ];
     // Optional counts are only reported by some servers; the server uses -1
     // for "not reported", so hide those rows rather than showing a negative.
-    if (t.cache_tokens > 0) rows.push(["Cached", t.cache_tokens.toLocaleString()]);
-    if (t.draft_tokens > 0) rows.push(["Draft", t.draft_tokens.toLocaleString()]);
+    if (t.cache_tokens > 0) rows.push(["Кэшировано", t.cache_tokens.toLocaleString()]);
+    if (t.draft_tokens > 0) rows.push(["Черновые", t.draft_tokens.toLocaleString()]);
     if (t.draft_acc_tokens > 0)
-      rows.push(["Draft accepted", t.draft_acc_tokens.toLocaleString()]);
-    rows.push(["Prefill speed", formatSpeed(t.prompt_per_second)]);
-    rows.push(["Decode speed", formatSpeed(t.tokens_per_second)]);
+      rows.push(["Принято черновых", t.draft_acc_tokens.toLocaleString()]);
+    rows.push(["Скорость обработки промпта", formatSpeed(t.prompt_per_second)]);
+    rows.push(["Скорость генерации", formatSpeed(t.tokens_per_second)]);
     return rows;
   });
 
@@ -268,7 +268,7 @@
               {:else}
                 <tr>
                   <td class="px-3 py-1 text-sm text-muted-foreground italic">
-                    (no headers)
+                    (заголовков нет)
                   </td>
                 </tr>
               {/each}
@@ -291,7 +291,7 @@
       <Dialog.Header class="border-b border-border px-4 py-3">
         <div class="flex flex-wrap items-center gap-2 pr-8">
           <Dialog.Title class="text-lg font-bold">
-            Capture #{capture.id}{#if capture.req_path}
+            Захват #{capture.id}{#if capture.req_path}
               <span class="font-mono text-base font-normal text-muted-foreground">{capture.req_path}</span>{/if}
           </Dialog.Title>
           {#if ondelete}
@@ -300,17 +300,17 @@
                 <span class="text-sm text-destructive">{deleteError}</span>
               {/if}
               {#if confirmingDelete}
-                <span class="text-sm text-muted-foreground">Delete this capture?</span>
+                <span class="text-sm text-muted-foreground">Удалить этот захват?</span>
                 <Button variant="destructive" size="sm" onclick={confirmDelete} disabled={deleting}>
-                  {deleting ? "Deleting..." : "Delete"}
+                  {deleting ? "Удаление..." : "Удалить"}
                 </Button>
                 <Button variant="outline" size="sm" onclick={() => (confirmingDelete = false)} disabled={deleting}>
-                  Cancel
+                  Отмена
                 </Button>
               {:else}
                 <Button variant="outline" size="sm" onclick={() => (confirmingDelete = true)}>
                   <Trash2 />
-                  Delete
+                  Удалить
                 </Button>
               {/if}
             </div>
@@ -323,9 +323,9 @@
         class="min-h-0 flex-1 overflow-hidden"
       >
         <Tabs.List variant="line" class="mx-4 mt-2 border-b border-border">
-          <Tabs.Trigger value="summary">Summary</Tabs.Trigger>
-          <Tabs.Trigger value="request">Request</Tabs.Trigger>
-          <Tabs.Trigger value="response">Response</Tabs.Trigger>
+          <Tabs.Trigger value="summary">Сводка</Tabs.Trigger>
+          <Tabs.Trigger value="request">Запрос</Tabs.Trigger>
+          <Tabs.Trigger value="response">Ответ</Tabs.Trigger>
         </Tabs.List>
 
         <Tabs.Content
@@ -334,25 +334,25 @@
         >
           {#if activity}
             <section class="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-4">
-              {@render field("Time", formatAbsoluteTime(activity.timestamp))}
-              {@render field("Source", activity.src || "-")}
-              {@render field("Model", activity.model || "-")}
-              {@render field("Task", activity.task || "-")}
+              {@render field("Время", formatAbsoluteTime(activity.timestamp))}
+              {@render field("Источник", activity.src || "-")}
+              {@render field("Модель", activity.model || "-")}
+              {@render field("Задача", activity.task || "-")}
               {@render field(
-                "Status",
+                "Статус",
                 String(activity.resp_status_code),
                 statusClass(activity.resp_status_code),
               )}
-              {@render field("Duration", formatDuration(activity.duration_ms))}
-              {@render field("Response Type", activity.resp_content_type || "-")}
-              {@render field("Request Path", activity.req_path || "-")}
+              {@render field("Длительность", formatDuration(activity.duration_ms))}
+              {@render field("Тип ответа", activity.resp_content_type || "-")}
+              {@render field("Путь запроса", activity.req_path || "-")}
             </section>
 
             <section>
               <div
                 class="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
               >
-                Tokens
+                Токены
               </div>
               <div class="rounded-md border border-border">
                 <table class="w-full text-sm">
@@ -376,7 +376,7 @@
                 <div
                   class="mb-1 text-xs font-semibold uppercase tracking-wider text-destructive"
                 >
-                  Error
+                  Ошибка
                 </div>
                 <div
                   class="rounded-md border border-border bg-background p-3 font-mono whitespace-pre-wrap break-all"
@@ -391,7 +391,7 @@
                 <div
                   class="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
                 >
-                  Metadata
+                  Метаданные
                 </div>
                 <div class="rounded-md border border-border">
                   <table class="w-full text-sm">
@@ -412,7 +412,7 @@
             {/if}
           {:else}
             <p class="text-sm text-muted-foreground">
-              No activity record is available for this capture.
+              Для этого захвата нет записи об активности.
             </p>
           {/if}
 
@@ -420,7 +420,7 @@
             <div
               class="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
-              Capture
+              Захват
             </div>
             <div class="rounded-md border border-border">
               <table class="w-full text-sm">
@@ -431,20 +431,20 @@
                   </tr>
                   <tr class="border-b border-border last:border-0">
                     <td class="w-40 px-3 py-1 text-muted-foreground">
-                      Request
+                      Запрос
                     </td>
                     <td class="px-3 py-1 font-mono break-all">
-                      {reqHeaders.length} headers,
-                      {reqBodySize ? formatFileSize(reqBodySize) : "no body"}
+                      {reqHeaders.length} заголовков,
+                      {reqBodySize ? formatFileSize(reqBodySize) : "нет тела"}
                     </td>
                   </tr>
                   <tr class="border-b border-border last:border-0">
                     <td class="w-40 px-3 py-1 text-muted-foreground">
-                      Response
+                      Ответ
                     </td>
                     <td class="px-3 py-1 font-mono break-all">
-                      {respHeaders.length} headers,
-                      {respBodySize ? formatFileSize(respBodySize) : "no body"}
+                      {respHeaders.length} заголовков,
+                      {respBodySize ? formatFileSize(respBodySize) : "нет тела"}
                     </td>
                   </tr>
                 </tbody>
@@ -461,7 +461,7 @@
             <div
               class="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
-              Endpoint
+              Конечная точка
             </div>
             <div class="rounded-md border border-border bg-background p-3 font-mono break-all">
               {capture.req_path || "-"}
@@ -472,7 +472,7 @@
             <summary
               class="mb-1 cursor-pointer text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
             >
-              Headers ({reqHeaders.length})
+              Заголовки ({reqHeaders.length})
             </summary>
             {@render headerTable(reqHeaders)}
           </details>
@@ -482,19 +482,19 @@
               <div
                 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
               >
-                Body{#if reqBodySize} ({formatFileSize(reqBodySize)}){/if}
+                Тело{#if reqBodySize} ({formatFileSize(reqBodySize)}){/if}
               </div>
               <div class="flex gap-1">
                 {#if isRequestJson}
                   <button
                     class="tab-btn"
                     class:tab-btn-active={reqBodyTab === "pretty"}
-                    onclick={() => (reqBodyTab = "pretty")}>Pretty</button
+                    onclick={() => (reqBodyTab = "pretty")}>Форматированный</button
                   >
                   <button
                     class="tab-btn"
                     class:tab-btn-active={reqBodyTab === "raw"}
-                    onclick={() => (reqBodyTab = "raw")}>Raw</button
+                    onclick={() => (reqBodyTab = "raw")}>Сырой</button
                   >
                 {/if}
                 <button
@@ -502,16 +502,16 @@
                   onclick={() => copyToClipboard(displayedRequestBody, "req")}
                 >
                   {#if copiedReq}
-                    Copied!
+                    Скопировано!
                   {:else}
-                    Copy
+                    Копировать
                   {/if}
                 </button>
               </div>
             </div>
             <div class="rounded-md border border-border bg-background">
               <pre
-                class="p-3 text-sm font-mono whitespace-pre-wrap break-all">{displayedRequestBody || "(empty)"}</pre
+                class="p-3 text-sm font-mono whitespace-pre-wrap break-all">{displayedRequestBody || "(пусто)"}</pre
               >
             </div>
           </section>
@@ -525,7 +525,7 @@
             <div
               class="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
-              Status
+              Статус
             </div>
             <div class="rounded-md border border-border bg-background p-3 font-mono">
               <span class={statusClass(activity?.resp_status_code ?? 0)}>
@@ -543,7 +543,7 @@
             <summary
               class="mb-1 cursor-pointer text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
             >
-              Headers ({respHeaders.length})
+              Заголовки ({respHeaders.length})
             </summary>
             {@render headerTable(respHeaders)}
           </details>
@@ -553,7 +553,7 @@
               <div
                 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
               >
-                Body{#if respBodySize} ({formatFileSize(respBodySize)}){/if}
+                Тело{#if respBodySize} ({formatFileSize(respBodySize)}){/if}
               </div>
               {#if isResponseImage}
                 <span></span>
@@ -563,21 +563,21 @@
                     <button
                       class="tab-btn"
                       class:tab-btn-active={respBodyTab === "chat"}
-                      onclick={() => (respBodyTab = "chat")}>Chat</button
+                      onclick={() => (respBodyTab = "chat")}>Чат</button
                     >
                   {/if}
                   {#if isResponseJson}
                     <button
                       class="tab-btn"
                       class:tab-btn-active={respBodyTab === "pretty"}
-                      onclick={() => (respBodyTab = "pretty")}>Pretty</button
+                      onclick={() => (respBodyTab = "pretty")}>Форматированный</button
                     >
                   {/if}
                   {#if isSSE || isResponseJson}
                     <button
                       class="tab-btn"
                       class:tab-btn-active={respBodyTab === "raw"}
-                      onclick={() => (respBodyTab = "raw")}>Raw</button
+                      onclick={() => (respBodyTab = "raw")}>Сырой</button
                     >
                   {/if}
                   <button
@@ -585,9 +585,9 @@
                     onclick={() => copyToClipboard(getCopyText(), "resp")}
                   >
                     {#if copiedResp}
-                      Copied!
+                      Скопировано!
                     {:else}
-                      Copy
+                      Копировать
                     {/if}
                   </button>
                 </div>
@@ -599,7 +599,7 @@
                 <div class="flex justify-center p-3">
                   <img
                     src={getImageDataUrl(capture.resp_body, responseContentType)}
-                    alt="Response"
+                    alt="Ответ"
                     class="h-auto max-w-full"
                   />
                 </div>
@@ -613,7 +613,7 @@
                         <div
                           class="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
                         >
-                          Reasoning
+                          Рассуждение
                         </div>
                         <pre
                           class="font-mono whitespace-pre-wrap break-all text-muted-foreground">{sseChat.reasoning}</pre
@@ -626,7 +626,7 @@
                           <div
                             class="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
                           >
-                            Response
+                            Ответ
                           </div>
                         {/if}
                         <pre
@@ -635,24 +635,24 @@
                       </div>
                     {/if}
                     {#if !sseChat.reasoning && !sseChat.content}
-                      <pre class="font-mono">(empty)</pre>
+                      <pre class="font-mono">(пусто)</pre>
                     {/if}
                   </div>
                 {:else}
                   <pre
-                    class="p-3 text-sm font-mono whitespace-pre-wrap break-all">{displayedResponseBody || "(empty)"}</pre
+                    class="p-3 text-sm font-mono whitespace-pre-wrap break-all">{displayedResponseBody || "(пусто)"}</pre
                   >
                 {/if}
               </div>
             {:else if responseBodyRaw}
               <div class="rounded-md border border-border bg-background">
                 <div class="p-3 text-sm text-muted-foreground italic">
-                  (binary data - {responseContentType || "unknown content type"})
+                  (двоичные данные - {responseContentType || "неизвестный тип содержимого"})
                 </div>
               </div>
             {:else}
               <div class="rounded-md border border-border bg-background">
-                <pre class="p-3 text-sm font-mono">(empty)</pre>
+                <pre class="p-3 text-sm font-mono">(пусто)</pre>
               </div>
             {/if}
           </section>
@@ -661,10 +661,10 @@
 
     {:else}
       <div class="flex flex-col items-center justify-center p-12">
-        <p class="text-lg text-muted-foreground">Capture not found</p>
-        <p class="text-sm text-muted-foreground mt-1">The capture may have expired or was never recorded.</p>
+        <p class="text-lg text-muted-foreground">Захват не найден</p>
+        <p class="text-sm text-muted-foreground mt-1">Возможно, срок хранения захвата истёк или он никогда не сохранялся.</p>
         <div class="mt-4">
-          <Button variant="outline" onclick={onclose}>Close</Button>
+          <Button variant="outline" onclick={onclose}>Закрыть</Button>
         </div>
       </div>
     {/if}

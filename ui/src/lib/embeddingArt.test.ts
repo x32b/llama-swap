@@ -33,7 +33,7 @@ describe("bouquetFlowers", () => {
   });
 
   it("rejects themes from a model with other dimensions", () => {
-    expect(() => bouquetFlowers([1, 2, 3], themes)).toThrow("dimensions");
+    expect(() => bouquetFlowers([1, 2, 3], themes)).toThrow("измерений");
   });
 
   it.each([0, 1, 4096])("gives drawable flowers for vectors of %i values", (length) => {

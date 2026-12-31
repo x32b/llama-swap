@@ -18,7 +18,7 @@ export async function generateSdImage(
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`SDAPI error: ${response.status} - ${errorText}`);
+    throw new Error(`Ошибка SDAPI: ${response.status} - ${errorText}`);
   }
 
   return response.json();
@@ -35,7 +35,7 @@ export async function fetchSdLoras(
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`SDAPI loras error: ${response.status} - ${errorText}`);
+    throw new Error(`Ошибка SDAPI при получении LoRA: ${response.status} - ${errorText}`);
   }
 
   return response.json();

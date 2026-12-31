@@ -80,7 +80,7 @@ describe("hardware api", () => {
 
   it("rejects unavailable hardware", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
-    await expect(getHardware()).rejects.toThrow("Failed to fetch hardware: 503");
+    await expect(getHardware()).rejects.toThrow("Не удалось получить данные об оборудовании: 503");
   });
 });
 
@@ -300,7 +300,7 @@ describe("api store event handling", () => {
 
     const first = setActiveProfile("coding");
     expect(get(pendingProfileSwitch)).toBe("coding");
-    await expect(setActiveProfile(null)).rejects.toThrow("already in progress");
+    await expect(setActiveProfile(null)).rejects.toThrow("Переключение профиля уже выполняется");
     expect(mockFetch).toHaveBeenCalledTimes(1);
 
     finish({ ok: true, json: async () => ({ active: "coding" }) });
@@ -311,7 +311,7 @@ describe("api store event handling", () => {
   it("clears the pending profile switch when it fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
 
-    await expect(setActiveProfile("coding")).rejects.toThrow("Failed to switch profile: 500");
+    await expect(setActiveProfile("coding")).rejects.toThrow("Не удалось переключить профиль: 500");
     expect(get(pendingProfileSwitch)).toBeUndefined();
   });
 

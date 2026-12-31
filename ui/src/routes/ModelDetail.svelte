@@ -14,6 +14,7 @@
   import ModelLogsTab from "../components/model/ModelLogsTab.svelte";
   import ModelDetailsTab from "../components/model/ModelDetailsTab.svelte";
   import { modelServerPath } from "../lib/modelUtils";
+  import { modelStatusLabel } from "../lib/modelClasses";
   import { formatAbsoluteTime, formatUptime } from "../lib/format";
 
   let modelId = $derived($params?.id ?? "");
@@ -55,8 +56,8 @@
 <div class="flex h-full flex-col gap-3 overflow-y-auto p-0 sm:gap-4 sm:p-2">
   {#if !model}
     <Card.Root class="shrink-0 p-6">
-      <p class="text-muted-foreground">Model “{modelId}” not found.</p>
-      <a href="/" class="text-primary hover:underline">Back to Playground</a>
+      <p class="text-muted-foreground">Модель «{modelId}» не найдена.</p>
+      <a href="/" class="text-primary hover:underline">Вернуться в песочницу</a>
     </Card.Root>
   {:else}
     <Card.Root class={`shrink-0 gap-0 overflow-hidden py-0 ${isLocked ? "bg-warning/10 relative" : ""}`}>
@@ -76,7 +77,7 @@
               {/if}
               {#if isLocked}
                 <Tag class="border-warning/40 bg-warning/15 text-warning inline-flex shrink-0 items-center gap-1 border px-1.5 text-[0.625rem] uppercase">
-                  <Lock class="size-3" aria-hidden="true" />Locked
+                  <Lock class="size-3" aria-hidden="true" />Заблокирована
                 </Tag>
               {/if}
             </div>
@@ -84,13 +85,13 @@
               {#if hasName}
                 <CopyableId value={model.id} class="-ml-1 font-mono text-xs" />
               {/if}
-              <span class="text-xs uppercase tracking-wide">{model.state}</span>
+              <span class="text-xs uppercase tracking-wide">{modelStatusLabel(model.state)}</span>
               {#if percent !== undefined}
                 <span class="text-xs tabular-nums">{percent}%</span>
               {/if}
               {#if isReady}
-                <span class="text-xs" title={readySince ? `Ready since ${formatAbsoluteTime(readySince)}` : undefined}>
-                  up {uptime}
+                <span class="text-xs" title={readySince ? `Готова с ${formatAbsoluteTime(readySince)}` : undefined}>
+                  в работе {uptime}
                 </span>
               {/if}
             </div>
@@ -102,8 +103,8 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 class="text-muted-foreground hover:text-foreground"
-                title="Open model server"
-                aria-label="Open model server"
+                title="Открыть сервер моделей"
+                aria-label="Открыть сервер моделей"
               >
                 <ExternalLink class="size-4" />
               </a>
@@ -120,7 +121,7 @@
         {/if}
         {#if model.aliases && model.aliases.length > 0}
           <div class="text-muted-foreground flex flex-wrap items-center gap-x-1 gap-y-1 text-xs">
-            <span>Aliases:</span>
+            <span>Псевдонимы:</span>
             {#each model.aliases as alias (alias)}
               <CopyableId value={alias} class="font-mono" />
             {/each}
@@ -144,9 +145,9 @@
 
     <Tabs value="activity" class="min-h-[min(20rem,70vh)] flex-1">
       <TabsList variant="line">
-        <TabsTrigger value="activity">Activity</TabsTrigger>
-        <TabsTrigger value="logs">Logs</TabsTrigger>
-        <TabsTrigger value="details">Details</TabsTrigger>
+        <TabsTrigger value="activity">Активность</TabsTrigger>
+        <TabsTrigger value="logs">Логи</TabsTrigger>
+        <TabsTrigger value="details">Подробности</TabsTrigger>
       </TabsList>
 
       <!-- Activity -->

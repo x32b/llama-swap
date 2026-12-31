@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { connectionState } from "../stores/theme";
+  import { connectionState, connectionStateLabel } from "../stores/theme";
 
   let eventStatusColor = $derived.by(() => {
     switch ($connectionState) {
@@ -13,7 +13,7 @@
     }
   });
 
-  let tooltipText = $derived(`Event Stream: ${$connectionState ?? "unknown"}`);
+  let tooltipText = $derived(`Поток событий: ${$connectionStateLabel}`);
 </script>
 
 <div class="flex items-center" title={tooltipText}>

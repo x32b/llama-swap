@@ -1,4 +1,4 @@
-import type { Model } from "./types";
+import type { Model, ModelStatus } from "./types";
 
 /**
  * The class a model belongs to on the Models list, derived from /v1/models
@@ -26,14 +26,30 @@ export const MODEL_CLASS_ORDER: readonly ModelClass[] = [
 ];
 
 export const modelClassLabels: Record<ModelClass, string> = {
-  chat: "Chat",
-  image: "Image",
-  video: "Video",
-  audio: "Audio",
-  embed: "Embeddings",
-  rerank: "Rerank",
-  decisions: "Decisions",
+  chat: "Чат",
+  image: "Изображения",
+  video: "Видео",
+  audio: "Аудио",
+  embed: "Эмбеддинги",
+  rerank: "Переранжирование",
+  decisions: "Решения",
 };
+
+// Russian display labels for model states. The raw values stay in English
+// because component logic (comparisons, styling) depends on them.
+export const modelStatusLabels: Record<ModelStatus, string> = {
+  ready: "Готова",
+  starting: "Загрузка",
+  stopping: "Выгрузка",
+  stopped: "Остановлена",
+  shutdown: "Выключена",
+  unknown: "Неизвестно",
+};
+
+/** Russian label for a model state; unexpected values fall back to the raw value. */
+export function modelStatusLabel(state: ModelStatus): string {
+  return modelStatusLabels[state] ?? state;
+}
 
 type Classifiable = Pick<Model, "capabilities" | "modalities">;
 

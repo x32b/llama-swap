@@ -143,7 +143,7 @@
 
   function logEvent(dir: "in" | "out", ev: Record<string, unknown>) {
     const body = JSON.stringify(ev, (k, v) =>
-      (k === "audio" || k === "delta") && typeof v === "string" && v.length > 120 ? `<${v.length} bytes base64>` : v
+      (k === "audio" || k === "delta") && typeof v === "string" && v.length > 120 ? `<${v.length} байт base64>` : v
     );
     const entry = { dir, type: String(ev.type ?? "?"), time: new Date().toLocaleTimeString(), body };
     events = [...events.slice(-(MAX_LOGGED_EVENTS - 1)), entry];
@@ -180,7 +180,7 @@
     const model = $selectedModelStore;
     if (!model || ws) return;
     status = "connecting";
-    statusDetail = "connecting, the model may need to load first...";
+    statusDetail = "подключение, возможно, сначала потребуется загрузить модель...";
     const url = realtimeUrl(apiUrl("/v1/realtime"), model, window.location);
     const socket = new WebSocket(url);
     ws = socket;
@@ -197,7 +197,7 @@
     };
     socket.onerror = () => {
       if (ws !== socket) return;
-      statusDetail = "websocket error";
+      statusDetail = "ошибка WebSocket";
       // WebSocket failures do not expose their HTTP status in the browser.
       void checkSession().catch(() => {});
     };
@@ -207,7 +207,7 @@
       teardown();
       if (!wasConnected || e.code !== 1000) {
         status = "error";
-        statusDetail = e.reason || `connection closed (code ${e.code})`;
+        statusDetail = e.reason || `соединение закрыто (код ${e.code})`;
       }
     };
   }
@@ -247,7 +247,7 @@
         if ($systemPromptStore.trim()) session.instructions = $systemPromptStore.trim();
         send({ type: "session.update", session });
         status = "connected";
-        statusDetail = `in ${inputRate / 1000} kHz / out ${outputRate / 1000} kHz`;
+        statusDetail = `вх ${inputRate / 1000} кГц / вых ${outputRate / 1000} кГц`;
         connectedStore.set(true);
         // Hands-free means talking right away; the Connect click is the
         // user's go-ahead, so don't make them click again for the mic.
@@ -474,8 +474,8 @@
     if (!navigator.mediaDevices?.getUserMedia) {
       addError(
         window.isSecureContext
-          ? "microphone unavailable: this browser does not support getUserMedia"
-          : `microphone unavailable: browsers only allow the microphone on https or localhost, not ${window.location.origin}`
+          ? "микрофон недоступен: этот браузер не поддерживает getUserMedia"
+          : `микрофон недоступен: браузеры разрешают доступ к микрофону только по https или на localhost, но не ${window.location.origin}`
       );
       return;
     }
@@ -484,7 +484,7 @@
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
       });
     } catch (err) {
-      addError(`microphone unavailable: ${err instanceof Error ? err.message : String(err)}`);
+      addError(`микрофон недоступен: ${err instanceof Error ? err.message : String(err)}`);
       return;
     }
     micCtx = new AudioContext();
@@ -498,7 +498,7 @@
     } catch (err) {
       // Release the mic rather than leave it recording with nothing reading it.
       stopMic();
-      addError(`microphone unavailable: ${err instanceof Error ? err.message : String(err)}`);
+      addError(`микрофон недоступен: ${err instanceof Error ? err.message : String(err)}`);
       return;
     } finally {
       URL.revokeObjectURL(url);
@@ -738,10 +738,10 @@
   >
     {#if status === "connecting"}
       <LoaderCircle class="animate-spin" />
-      Connecting
+      Подключение
     {:else}
       <Phone />
-      Connect
+      Подключиться
     {/if}
   </Button>
 {/snippet}
@@ -751,11 +751,11 @@
   <div class="shrink-0 flex flex-wrap gap-2">
     <ModelSelector
       bind:value={$selectedModelStore}
-      placeholder="Select a realtime model..."
+      placeholder="Выберите модель realtime..."
       disabled={status !== "idle" && status !== "error"}
       match={{ inputModalities: ["audio"], outputModalities: ["audio"] }}
     />
-    <Button variant="outline" size="icon" onclick={() => (showSettings = true)} title="Realtime settings">
+    <Button variant="outline" size="icon" onclick={() => (showSettings = true)} title="Настройки realtime">
       <Settings />
     </Button>
   </div>
@@ -766,29 +766,29 @@
   <Dialog.Root bind:open={showSettings}>
     <Dialog.Content class="top-8 translate-y-0 max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto">
       <Dialog.Header>
-        <Dialog.Title>Realtime Settings</Dialog.Title>
+        <Dialog.Title>Настройки realtime</Dialog.Title>
       </Dialog.Header>
 
       {#if status === "connecting" || isConnected}
-        <p class="text-sm text-muted-foreground">Disconnect to change the prompt, it applies when a session starts.</p>
+        <p class="text-sm text-muted-foreground">Отключитесь, чтобы изменить промпт — он применяется при создании сессии.</p>
       {/if}
 
       <div class="space-y-4">
         <div>
           <div class="mb-1 flex items-center justify-between">
-            <Label for="realtime-system-prompt">System Prompt</Label>
+            <Label for="realtime-system-prompt">Системный промпт</Label>
             <Button
               variant="link"
               size="sm"
               class="h-auto p-0 text-xs"
               onclick={() => systemPromptStore.set(DEFAULT_SYSTEM_PROMPT)}
               disabled={status === "connecting" || isConnected || $systemPromptStore === DEFAULT_SYSTEM_PROMPT}
-            >Reset to default</Button>
+            >Сбросить</Button>
           </div>
           <Textarea
             id="realtime-system-prompt"
             class="resize-y min-h-24 max-h-[50dvh]"
-            placeholder="No system prompt"
+            placeholder="Без системного промпта"
             rows={6}
             bind:value={$systemPromptStore}
             disabled={status === "connecting" || isConnected}
@@ -798,8 +798,8 @@
         <div class="space-y-3 border-t pt-4">
           <div class="flex items-center justify-between">
             <div>
-              <h4 class="text-sm font-medium">Hands-free voice detection</h4>
-              <p class="text-muted-foreground text-xs">How the mic decides when you start and stop talking. Changes apply right away.</p>
+              <h4 class="text-sm font-medium">Обнаружение речи без нажатия</h4>
+              <p class="text-muted-foreground text-xs">Как микрофон определяет начало и конец вашей речи. Изменения применяются сразу.</p>
             </div>
             <Button
               variant="link"
@@ -810,11 +810,11 @@
                 $vadPauseStore === VAD_DEFAULTS.pauseMs &&
                 $vadMinSpeechStore === VAD_DEFAULTS.minSpeechMs &&
                 $vadPrerollStore === VAD_DEFAULTS.prerollMs}
-            >Reset to defaults</Button>
+            >Сбросить настройки</Button>
           </div>
 
           <div>
-            <Label class="mb-1" for="realtime-vad-sensitivity">Sensitivity</Label>
+            <Label class="mb-1" for="realtime-vad-sensitivity">Чувствительность</Label>
             <input
               id="realtime-vad-sensitivity"
               type="range"
@@ -826,13 +826,13 @@
               oninput={(e) => vadThresholdStore.set(+(0.105 - Number((e.currentTarget as HTMLInputElement).value)).toFixed(3))}
             />
             <p class="text-muted-foreground text-xs">
-              How loud the mic must be to count as speech. Raise it if quiet words get cut off, lower it if background
-              noise starts a turn or keeps one from ending.
+              Насколько громким должен быть звук, чтобы считаться речью. Увеличьте, если тихие слова обрываются,
+              уменьшите, если фоновый шум начинает реплику или мешает её завершить.
             </p>
             {#if micOn}
               <!-- Live level against the threshold, on the same scale as the
                    meter by the mic button. -->
-              <div class="relative mt-2 h-2 rounded bg-muted overflow-hidden" title="Microphone level, the line is the threshold">
+              <div class="relative mt-2 h-2 rounded bg-muted overflow-hidden" title="Уровень микрофона, линия показывает порог">
                 <div class="h-full bg-green-500 transition-[width] duration-75" style="width: {Math.round(micLevel * 100)}%"></div>
                 <div class="absolute inset-y-0 w-0.5 bg-foreground" style="left: {Math.min(100, $vadThresholdStore * 800)}%"></div>
               </div>
@@ -840,38 +840,38 @@
           </div>
 
           <div>
-            <Label class="mb-1" for="realtime-vad-pause">Pause before sending: {($vadPauseStore / 1000).toFixed(1)}s</Label>
+            <Label class="mb-1" for="realtime-vad-pause">Пауза перед отправкой: {($vadPauseStore / 1000).toFixed(1)} с</Label>
             <input id="realtime-vad-pause" type="range" min="300" max="3000" step="100" class="accent-primary w-full" bind:value={$vadPauseStore} />
             <p class="text-muted-foreground text-xs">
-              How long you must be quiet before your turn is sent. Longer lets you pause mid-sentence, shorter gets
-              faster replies.
+              Как долго нужно молчать, чтобы реплика была отправлена. Больше времени позволяет делать паузы
+              в предложении, меньше — быстрее получать ответ.
             </p>
           </div>
 
           <div>
-            <Label class="mb-1" for="realtime-vad-min">Minimum speech: {$vadMinSpeechStore}ms</Label>
+            <Label class="mb-1" for="realtime-vad-min">Минимальная длительность речи: {$vadMinSpeechStore} мс</Label>
             <input id="realtime-vad-min" type="range" min="50" max="1000" step="50" class="accent-primary w-full" bind:value={$vadMinSpeechStore} />
-            <p class="text-muted-foreground text-xs">Sounds shorter than this, like a cough or a click, are ignored.</p>
+            <p class="text-muted-foreground text-xs">Звуки короче этого порога, например кашель или щелчок, игнорируются.</p>
           </div>
 
           <div>
-            <Label class="mb-1" for="realtime-vad-preroll">Lead-in: {$vadPrerollStore}ms</Label>
+            <Label class="mb-1" for="realtime-vad-preroll">Предзапись: {$vadPrerollStore} мс</Label>
             <input id="realtime-vad-preroll" type="range" min="0" max="1000" step="50" class="accent-primary w-full" bind:value={$vadPrerollStore} />
             <p class="text-muted-foreground text-xs">
-              Audio kept from just before speech is detected, so your first word is not clipped.
+              Аудио, сохранённое до обнаружения речи, чтобы первое слово не обрезалось.
             </p>
           </div>
         </div>
       </div>
 
       <Dialog.Footer>
-        <Button variant="outline" onclick={() => (showSettings = false)}>Done</Button>
+        <Button variant="outline" onclick={() => (showSettings = false)}>Готово</Button>
       </Dialog.Footer>
     </Dialog.Content>
   </Dialog.Root>
 
   {#if !$hasListedModels}
-    <EmptyState message="No models configured. Add a model whose server supports /v1/realtime." />
+    <EmptyState message="Модели не настроены. Добавьте модель, сервер которой поддерживает /v1/realtime." />
   {:else}
     <!-- Status line -->
     <div class="shrink-0 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
@@ -885,30 +885,30 @@
                 ? 'bg-red-500'
                 : 'bg-muted-foreground/40'}"
         ></span>
-        {isConnected ? "connected" : status === "connecting" ? "connecting" : status === "error" ? "disconnected" : "not connected"}
+        {isConnected ? "подключено" : status === "connecting" ? "подключение" : status === "error" ? "отключено" : "не подключено"}
       </span>
       {#if statusDetail}
         <span class={status === "error" ? "text-red-500" : ""}>{statusDetail}</span>
       {/if}
       {#if capturing}
         <span class="flex items-center gap-1.5 text-red-500 font-medium">
-          ● listening
-          <canvas bind:this={waveEl} class="h-5 w-32" aria-label="Recording waveform"></canvas>
+          ● слушает
+          <canvas bind:this={waveEl} class="h-5 w-32" aria-label="Форма волны записи"></canvas>
         </span>
       {:else if responseActive && !assistantSpeaking}
-        <span>thinking…</span>
+        <span>думает…</span>
       {/if}
       {#if assistantSpeaking}
-        <span class="text-primary font-medium">speaking…</span>
+        <span class="text-primary font-medium">говорит…</span>
       {/if}
       <span class="flex-1"></span>
       {#if status === "connecting" || isConnected}
         <Button variant="destructive" size="sm" onclick={disconnect}>
           <PhoneOff />
-          {status === "connecting" ? "Cancel" : "Disconnect"}
+          {status === "connecting" ? "Отмена" : "Отключиться"}
         </Button>
       {/if}
-      <Button variant="ghost" size="sm" onclick={clearTranscript} disabled={turns.length === 0 && events.length === 0} title="Clear transcript">
+      <Button variant="ghost" size="sm" onclick={clearTranscript} disabled={turns.length === 0 && events.length === 0} title="Очистить историю">
         <Trash2 />
       </Button>
     </div>
@@ -918,18 +918,18 @@
       {#if turns.length === 0 && !capturing}
         <div class="h-full flex flex-col items-center justify-center gap-4 text-center text-muted-foreground text-sm px-4">
           {#if isConnected && $micModeStore === "ptt"}
-            <p>Hold the mic button (or the space bar) and talk, or type a message below.</p>
+            <p>Удерживайте кнопку микрофона (или пробел) и говорите либо введите сообщение ниже.</p>
           {:else if isConnected && (micOn || micStarting)}
-            <p>Listening, start talking. A pause ends your turn.</p>
+            <p>Слушаю, говорите. Пауза завершает реплику.</p>
           {:else if isConnected}
             <Button class="h-11 px-6 text-base shadow-sm" onclick={toggleHandsFree}>
               <Mic />
-              Turn on mic
+              Включить микрофон
             </Button>
           {:else if $selectedModelStore}
             {@render connectButton("lg")}
           {:else}
-            <p>Pick a model whose server supports /v1/realtime.</p>
+            <p>Выберите модель, сервер которой поддерживает /v1/realtime.</p>
           {/if}
         </div>
       {/if}
@@ -948,7 +948,7 @@
               {:else if turn.pending}
                 <p class="opacity-60">…</p>
               {:else if turn.role === "user" && turn.audioUrl}
-                <p class="opacity-80 italic">voice message</p>
+                <p class="opacity-80 italic">голосовое сообщение</p>
               {/if}
               {#if turn.audioUrl}
                 <div class="mt-1 -mb-0.5 flex items-center gap-0.5 opacity-80">
@@ -956,7 +956,7 @@
                     type="button"
                     class="inline-flex items-center gap-1 rounded px-1 py-0.5 text-xs hover:bg-black/10 dark:hover:bg-white/10"
                     onclick={() => toggleReplay(turn)}
-                    title={replayingId === turn.id ? "Stop" : "Replay"}
+                    title={replayingId === turn.id ? "Остановить" : "Воспроизвести"}
                   >
                     {#if replayingId === turn.id}<Square class="size-3.5" />{:else}<Play class="size-3.5" />{/if}
                     {turn.audioSeconds?.toFixed(1)}s
@@ -965,14 +965,14 @@
                     type="button"
                     class="inline-flex items-center rounded p-1 hover:bg-black/10 dark:hover:bg-white/10"
                     onclick={() => downloadTurn(turn)}
-                    title="Download audio"
+                    title="Скачать аудио"
                   >
                     <Download class="size-3.5" />
                   </button>
                 </div>
               {/if}
               {#if turn.cancelled}
-                <p class="text-xs opacity-60 mt-1">interrupted</p>
+                <p class="text-xs opacity-60 mt-1">прервано</p>
               {/if}
             </div>
           </div>
@@ -990,11 +990,11 @@
                     ? 'bg-amber-400'
                     : 'bg-red-500 animate-pulse'}"
                 ></span>
-                listening
+                слушает
               </p>
               <!-- Time left before the turn is sent: full while speaking,
                    emptying toward the right through the pause. -->
-              <div class="h-1 rounded-full bg-primary-foreground/20 overflow-hidden" title="Time left before sending">
+              <div class="h-1 rounded-full bg-primary-foreground/20 overflow-hidden" title="Осталось времени до отправки">
                 <div
                   class="h-full w-full rounded-full origin-right {waitingToSend ? 'bg-amber-400' : 'bg-primary-foreground/80'}"
                   style="transform: scaleX({sendLeft})"
@@ -1019,12 +1019,12 @@
             type="button"
             class="px-2.5 py-1 rounded {$micModeStore === 'ptt' ? 'bg-muted font-medium' : 'text-muted-foreground'}"
             onclick={() => setMicMode("ptt")}
-          >Push to talk</button>
+          >Нажми и говори</button>
           <button
             type="button"
             class="px-2.5 py-1 rounded {$micModeStore === 'vad' ? 'bg-muted font-medium' : 'text-muted-foreground'}"
             onclick={() => setMicMode("vad")}
-          >Hands-free</button>
+          >Без нажатия</button>
         </div>
 
         {#if $micModeStore === "ptt"}
@@ -1037,10 +1037,10 @@
             }}
             onpointerup={pttUp}
             onpointercancel={pttUp}
-            title="Hold to talk (or hold the space bar)"
+            title="Удерживайте, чтобы говорить (или удерживайте пробел)"
           >
             <Mic />
-            {capturing ? "Release to send" : "Hold to talk"}
+            {capturing ? "Отпустите, чтобы отправить" : "Удерживайте, чтобы говорить"}
           </Button>
         {:else}
           <Button
@@ -1048,12 +1048,12 @@
             disabled={!isConnected}
             onclick={toggleHandsFree}
           >
-            {#if micOn}<MicOff /> Mic off{:else}<Mic /> Mic on{/if}
+            {#if micOn}<MicOff /> Микрофон выкл.{:else}<Mic /> Микрофон вкл.{/if}
           </Button>
         {/if}
 
         {#if micOn}
-          <div class="h-2 w-24 rounded bg-muted overflow-hidden" title="Microphone level">
+          <div class="h-2 w-24 rounded bg-muted overflow-hidden" title="Уровень микрофона">
             <div class="h-full bg-green-500 transition-[width] duration-75" style="width: {Math.round(micLevel * 100)}%"></div>
           </div>
         {/if}
@@ -1062,18 +1062,18 @@
       <div class="flex gap-2">
         <input
           class="flex-1 min-w-0 h-9 rounded-md border border-border bg-background px-3 text-sm disabled:opacity-60"
-          placeholder={isConnected ? "Or type a message..." : "Connect to start"}
+          placeholder={isConnected ? "Или введите сообщение..." : "Подключитесь для начала"}
           bind:value={textInput}
           onkeydown={handleTextKeyDown}
           disabled={!isConnected}
         />
-        <Button onclick={sendText} disabled={!isConnected || !textInput.trim()} title="Send">
+        <Button onclick={sendText} disabled={!isConnected || !textInput.trim()} title="Отправить">
           <Send />
         </Button>
       </div>
 
       <details class="text-xs">
-        <summary class="cursor-pointer text-muted-foreground select-none">Events ({events.length})</summary>
+        <summary class="cursor-pointer text-muted-foreground select-none">События ({events.length})</summary>
         <div class="mt-1 max-h-48 overflow-y-auto rounded border border-border bg-background p-2 font-mono space-y-0.5">
           {#each events as ev, i (i)}
             <div class="truncate" title={ev.body}>

@@ -38,7 +38,7 @@
     {#if waiting}
       <span class="flex items-center gap-1" title={DETAIL_TOOLTIP.waiting}>
         <span class="bg-primary h-1.5 w-1.5 animate-pulse rounded-full"></span>
-        processing prompt…
+        обработка запроса…
       </span>
     {/if}
     {#if showLabel}
@@ -47,13 +47,13 @@
     {#if tokens !== undefined}
       <span class="flex items-center gap-1" title={tip("tokens")}>
         <Coins class="size-3" />
-        {approxTokens ? "~" : ""}{tokens.toLocaleString()} tokens
+        {approxTokens ? "~" : ""}{tokens.toLocaleString()} токенов
       </span>
     {/if}
     {#if cached}
       <span class="flex items-center gap-1" title={DETAIL_TOOLTIP.cached}>
         <Database class="size-3" />
-        {cached.toLocaleString()} cached
+        {cached.toLocaleString()} из кэша
       </span>
     {/if}
     {#if ms !== undefined}

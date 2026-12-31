@@ -255,7 +255,7 @@ describe("buildRequest for the text-only endpoints", () => {
     const tools: ToolDefinition[] = [
       { type: "function", function: { name: "list_docs", description: "d", parameters: {} } },
     ];
-    expect(() => buildRequest(endpoint, "m", history, { tools })).toThrow(/only supported on \/v1\/chat\/completions/);
+    expect(() => buildRequest(endpoint, "m", history, { tools })).toThrow(/поддерживается только в \/v1\/chat\/completions/);
   });
 
   it("still extracts the system prompt", () => {

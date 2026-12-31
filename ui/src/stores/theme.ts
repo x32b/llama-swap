@@ -25,16 +25,16 @@ export type ThemeName =
 
 export const themes: { value: ThemeName; label: string }[] = [
   // modern
-  { value: "default", label: "Default" },
-  { value: "ocean", label: "Ocean" },
-  { value: "violet", label: "Violet" },
-  { value: "emerald", label: "Emerald" },
-  { value: "rose", label: "Rose" },
-  { value: "amber", label: "Amber" },
-  { value: "slate", label: "Slate" },
-  { value: "sunset", label: "Sunset" },
+  { value: "default", label: "По умолчанию" },
+  { value: "ocean", label: "Океан" },
+  { value: "violet", label: "Фиолетовый" },
+  { value: "emerald", label: "Изумрудный" },
+  { value: "rose", label: "Розовый" },
+  { value: "amber", label: "Янтарный" },
+  { value: "slate", label: "Сланцевый" },
+  { value: "sunset", label: "Закат" },
   // classic
-  { value: "terminal", label: "Green Terminal" },
+  { value: "terminal", label: "Зелёный терминал" },
   { value: "mc", label: "Midnight Commander" },
   { value: "solarized", label: "Solarized" },
 ];
@@ -85,6 +85,19 @@ export const isDarkMode = derived(
 // Non-persistent stores
 export const screenWidth = writable<ScreenWidth>("md");
 export const connectionState = writable<"connected" | "connecting" | "disconnected">("disconnected");
+
+// Russian display label for connectionState. The raw value stays in English
+// because component logic (comparisons, styling, favicons) depends on it.
+export const connectionStateLabel = derived(connectionState, (state) => {
+  switch (state) {
+    case "connected":
+      return "подключено";
+    case "connecting":
+      return "подключение";
+    default:
+      return "отключено";
+  }
+});
 
 // Derived store for narrow screens
 export const isNarrow = derived(screenWidth, ($screenWidth) => {

@@ -7,7 +7,7 @@
   type Bucket = ActivityOverview["buckets"][number];
   let { overview }: { overview: ActivityOverview } = $props();
 
-  const modes = [{ label: "Total" }, { label: "Input" }, { label: "Output" }] as const;
+  const modes = [{ label: "Всего" }, { label: "Вход" }, { label: "Выход" }] as const;
   let mode = $state(0);
   let activeStart = $state<number | undefined>(undefined);
   let grid = $state<HTMLDivElement | null>(null);
@@ -95,7 +95,7 @@
       class="heatmap-cell h-full min-w-0 flex-1 rounded-[2px] outline-none hover:ring-1 hover:ring-inset hover:ring-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground"
       style:--bucket-color={color(level(bucket))}
       tabindex={active?.start === bucket.start ? 0 : -1}
-      aria-label={`${bucketTime(bucket)}: ${number.format(value(bucket))} ${modes[mode].label.toLowerCase()} tokens`}
+      aria-label={`${bucketTime(bucket)}: ${number.format(value(bucket))} токенов (${modes[mode].label.toLowerCase()})`}
       onpointerenter={() => activeStart = bucket.start}
       onfocus={() => activeStart = bucket.start}
       onclick={() => activeStart = bucket.start}
@@ -106,15 +106,15 @@
 <Card.Root class="min-w-0 gap-3 p-4 sm:p-5">
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
-      <h2 class="pb-0 text-base font-semibold">Token heatmap</h2>
+      <h2 class="pb-0 text-base font-semibold">Тепловая карта токенов</h2>
       <p class="text-muted-foreground mt-0.5 text-sm">
-        {calendar ? "Tokens by date and local hour" : `Tokens per ${interval === hour ? "hour" : `${interval / 60} minutes`}`}
+        {calendar ? "Токены по дате и локальному часу" : `Токенов за ${interval === hour ? "час" : `${interval / 60} минут`}`}
       </p>
     </div>
     <SegmentedControl items={modes} selected={mode} onSelect={(i) => mode = i} />
   </div>
 
-  <div bind:this={grid} class="overflow-x-auto" role="group" aria-label="Token heatmap time buckets">
+  <div bind:this={grid} class="overflow-x-auto" role="group" aria-label="Интервалы времени тепловой карты токенов">
     {#if calendar}
       <div
         class="grid items-center gap-px"
@@ -154,12 +154,12 @@
     <div class="flex min-w-0 flex-wrap gap-x-3 gap-y-1">
       {#if active}
         <span>{bucketTime(active)}</span>
-        <span><strong class="text-foreground font-medium">{number.format(value(active))}</strong> {modes[mode].label.toLowerCase()} tokens</span>
-        <span>{number.format(active.requests)} {active.requests === 1 ? "request" : "requests"}</span>
+        <span><strong class="text-foreground font-medium">{number.format(value(active))}</strong> токенов · {modes[mode].label.toLowerCase()}</span>
+        <span>{number.format(active.requests)} {active.requests === 1 ? "запрос" : "запросов"}</span>
       {/if}
     </div>
     {#if ceiling > 0}
-      <div class="flex shrink-0 items-center gap-1.5" aria-label={`Color intensity ranges from zero to ${number.format(ceiling)} tokens`}>
+      <div class="flex shrink-0 items-center gap-1.5" aria-label={`Интенсивность цвета от нуля до ${number.format(ceiling)} токенов`}>
         <span>0</span>
         {#each shades as shade, i (shade)}
           <span class="size-2.5 rounded-[2px]" style:background-color={color(i)}></span>

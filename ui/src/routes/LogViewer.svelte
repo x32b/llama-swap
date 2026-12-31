@@ -36,9 +36,9 @@
     class="flex flex-1 w-full flex-col gap-2 overflow-hidden"
   >
     <TabsList variant="line">
-      <TabsTrigger value="panels">Both</TabsTrigger>
-      <TabsTrigger value="proxy">Proxy</TabsTrigger>
-      <TabsTrigger value="upstream">Upstream</TabsTrigger>
+      <TabsTrigger value="panels">Оба</TabsTrigger>
+      <TabsTrigger value="proxy">Прокси</TabsTrigger>
+      <TabsTrigger value="upstream">Модели</TabsTrigger>
       <TabsTrigger value="http">HTTP</TabsTrigger>
     </TabsList>
 
@@ -46,24 +46,24 @@
       <TabsContent value="panels" class="h-full">
         <ResizablePanels {direction} storageKey="logviewer-panel-group">
           {#snippet leftPanel()}
-            <LogPanel id="proxy" title="Proxy Logs" logData={$proxyLogs} />
+            <LogPanel id="proxy" title="Логи прокси" logData={$proxyLogs} />
           {/snippet}
           {#snippet rightPanel()}
-            <LogPanel id="upstream" title="Upstream Logs" logData={$upstreamLogs} />
+            <LogPanel id="upstream" title="Логи моделей" logData={$upstreamLogs} />
           {/snippet}
         </ResizablePanels>
       </TabsContent>
 
       <TabsContent value="proxy" class="h-full">
-        <LogPanel id="proxy" title="Proxy Logs" logData={$proxyLogs} />
+        <LogPanel id="proxy" title="Логи прокси" logData={$proxyLogs} />
       </TabsContent>
 
       <TabsContent value="upstream" class="h-full">
-        <LogPanel id="upstream" title="Upstream Logs" logData={$upstreamLogs} />
+        <LogPanel id="upstream" title="Логи моделей" logData={$upstreamLogs} />
       </TabsContent>
 
       <TabsContent value="http" class="h-full">
-        <LogPanel id="http" title="HTTP Logs" logData={$httpLogs} />
+        <LogPanel id="http" title="Логи HTTP" logData={$httpLogs} />
       </TabsContent>
     </div>
   </Tabs>

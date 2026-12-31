@@ -72,8 +72,8 @@ describe("listCapabilityBadges", () => {
     const badges = listCapabilityBadges({
       capabilities: { function_calling: true, image_generation: true },
     });
-    expect(badges).toContainEqual({ key: "function_calling", label: "Function Calling" });
-    expect(badges).toContainEqual({ key: "image_generation", label: "Image Gen" });
+    expect(badges).toContainEqual({ key: "function_calling", label: "Вызов функций" });
+    expect(badges).toContainEqual({ key: "image_generation", label: "Генерация изображений" });
   });
 
   it("ignores falsey capabilities", () => {
@@ -92,7 +92,7 @@ describe("listCapabilityBadges", () => {
 
   it("omits the context badge when context_length is missing or zero", () => {
     expect(listCapabilityBadges({ capabilities: { vision: true } })).toEqual([
-      { key: "vision", label: "Vision" },
+      { key: "vision", label: "Зрение" },
     ]);
     expect(
       listCapabilityBadges({ context_length: 0, capabilities: { vision: true } }).map((b) => b.key),
@@ -140,8 +140,8 @@ describe("listCapabilityBadges", () => {
       capabilities: { decisions: true, vision: true },
     });
     expect(badges).toEqual([
-      { key: "vision", label: "Vision" },
-      { key: "decisions", label: "Decisions" },
+      { key: "vision", label: "Зрение" },
+      { key: "decisions", label: "Решения" },
       { key: "context", label: "16K" },
     ]);
     expect(capabilityBadgeClass.decisions).toBeTruthy();

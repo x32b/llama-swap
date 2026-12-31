@@ -53,15 +53,15 @@
   };
 
   const routeTitles: Record<string, string> = {
-    "/": "Activity",
-    "/playground": "Playground",
-    "/help": "Help",
-    "/models": "Models",
-    "/activity": "Activity",
-    "/logs": "Logs",
-    "/settings": "Settings",
-    "/performance": "Performance",
-    "/hardware": "Hardware",
+    "/": "Активность",
+    "/playground": "Песочница",
+    "/help": "Помощь",
+    "/models": "Модели",
+    "/activity": "Активность",
+    "/logs": "Логи",
+    "/settings": "Настройки",
+    "/performance": "Производительность",
+    "/hardware": "Оборудование",
     "/tailcat": "Tailcat",
   };
 
@@ -69,22 +69,22 @@
   // Playground's tab picker there shows the tab name alone rather than the
   // full "Playground / Chat", which would truncate to nothing useful.
   let playgroundTabLabel = $derived(
-    playgroundTabs.find((t) => t.id === $selectedPlaygroundTab)?.label ?? "Playground"
+    playgroundTabs.find((t) => t.id === $selectedPlaygroundTab)?.label ?? "Песочница"
   );
 
   let sectionTitle = $derived.by(() => {
     if ($currentRoute === "/playground") {
       const tab = playgroundTabs.find((t) => t.id === $selectedPlaygroundTab);
-      return `Playground / ${tab?.label ?? ""}`;
+      return `Песочница / ${tab?.label ?? ""}`;
     }
     if ($currentRoute.startsWith("/models/")) {
       const id = $currentRoute.slice("/models/".length);
-      return id ? `Models / ${decodeURIComponent(id)}` : "Models";
+      return id ? `Модели / ${decodeURIComponent(id)}` : "Модели";
     }
     if ($currentRoute === "/models") {
-      return "Models";
+      return "Модели";
     }
-    return routeTitles[$currentRoute] ?? "Activity";
+    return routeTitles[$currentRoute] ?? "Активность";
   });
 
   // While inference is locked a banner is fixed across the top of the window.
@@ -161,7 +161,7 @@
     >
       <Lock class="size-4 shrink-0" />
       <span class="truncate">
-        Inference is locked.<span class="hidden sm:inline">{" "}All inference requests are rejected until you unlock.</span>
+        Генерация заблокирована.<span class="hidden sm:inline">{" "}Все запросы на генерацию отклоняются, пока вы не разблокируете.</span>
       </span>
       <button
         type="button"
@@ -174,7 +174,7 @@
         {:else}
           <Lock class="size-3" />
         {/if}
-        Unlock
+        Разблокировать
       </button>
     </div>
   {/if}
@@ -200,7 +200,7 @@
           <DropdownMenu.Root>
             <DropdownMenu.Trigger
               class="hover:bg-muted -mx-1 flex min-w-0 items-center gap-1 rounded-md px-1 py-1 sm:hidden"
-              aria-label="Switch playground tab"
+              aria-label="Переключить вкладку песочницы"
             >
               <span class="truncate text-sm font-semibold">{playgroundTabLabel}</span>
               <ChevronDown class="text-muted-foreground size-4 shrink-0" />
@@ -224,20 +224,20 @@
               href="https://github.com/mostlygeek/llama-swap/discussions/771"
               target="_blank"
               rel="noopener noreferrer"
-              title="Performance monitoring is experimental. Share feedback in discussion #771."
+              title="Мониторинг производительности — экспериментальная функция. Поделитесь отзывом в обсуждении #771."
               class="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
             >
-              <FlaskConical class="size-3.5" aria-label="Experimental" />
+              <FlaskConical class="size-3.5" aria-label="Экспериментально" />
               <!-- icon only on the narrowest screens, so the profile selector fits -->
               <span class="hidden min-[400px]:inline"
-                >Experimental<span class="hidden sm:inline">, please share feedback</span></span
+                >Экспериментально<span class="hidden sm:inline">, поделитесь отзывом</span></span
               >
             </a>
           {/if}
         {/if}
         {#if $profiles.length > 0}
           <div class="ml-auto flex items-center gap-2">
-            <span class="text-muted-foreground hidden text-xs sm:inline">Profile</span>
+            <span class="text-muted-foreground hidden text-xs sm:inline">Профиль</span>
             <Select.Root
               type="single"
               value={$activeProfile ?? noProfileValue}
@@ -245,13 +245,13 @@
             >
               <Select.Trigger
                 class="w-40"
-                aria-label="Active profile"
+                aria-label="Активный профиль"
                 disabled={$pendingProfileSwitch !== undefined}
               >
-                {$activeProfile ?? "None"}
+                {$activeProfile ?? "Нет"}
               </Select.Trigger>
               <Select.Content>
-                <Select.Item value={noProfileValue}>None</Select.Item>
+                <Select.Item value={noProfileValue}>Нет</Select.Item>
                 {#each $profiles as profile (profile.id)}
                   <Select.Item value={profile.id}>{profile.id}</Select.Item>
                 {/each}

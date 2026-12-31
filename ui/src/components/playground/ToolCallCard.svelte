@@ -88,16 +88,16 @@
     <div class="mt-1 space-y-2 rounded-md border px-2 py-2">
       {#if prettyArgs}
         <div>
-          <div class="text-muted-foreground mb-1 text-[11px] font-medium uppercase tracking-wide">Arguments</div>
+          <div class="text-muted-foreground mb-1 text-[11px] font-medium uppercase tracking-wide">Аргументы</div>
           <pre class="bg-muted/50 max-h-40 overflow-auto rounded p-2 text-xs">{prettyArgs}</pre>
         </div>
       {/if}
       <div>
         <div class="text-muted-foreground mb-1 text-[11px] font-medium uppercase tracking-wide">
-          {ok === false ? "Error" : "Result"}
+          {ok === false ? "Ошибка" : "Результат"}
         </div>
         {#if running}
-          <div class="text-muted-foreground text-xs italic">Running…</div>
+          <div class="text-muted-foreground text-xs italic">Выполняется…</div>
         {:else}
           <pre class="bg-muted/50 max-h-80 overflow-auto whitespace-pre-wrap rounded p-2 text-xs">{content}</pre>
         {/if}

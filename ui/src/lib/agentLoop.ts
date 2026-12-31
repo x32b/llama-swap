@@ -145,7 +145,7 @@ export async function* runAgent(
         yield { type: "done", reason: "aborted" };
         return;
       }
-      yield { type: "error", message: error instanceof Error ? error.message : "An error occurred" };
+      yield { type: "error", message: error instanceof Error ? error.message : "Произошла ошибка" };
       yield { type: "done", reason: "error" };
       return;
     }
@@ -192,11 +192,11 @@ export async function* runAgent(
         // error back as a tool result lets the model re-emit the call, which
         // small models usually get right on the second try.
         ok = false;
-        const reason = error instanceof Error ? error.message : "invalid JSON";
+        const reason = error instanceof Error ? error.message : "некорректный JSON";
         text =
-          `Error: arguments were not valid JSON (${reason}). ` +
-          `Received: ${call.function.arguments.slice(0, 200)}. ` +
-          `Re-emit this tool call with a valid JSON object.`;
+          `Ошибка: аргументы не являются корректным JSON (${reason}). ` +
+          `Получено: ${call.function.arguments.slice(0, 200)}. ` +
+          `Повторите вызов инструмента с корректным объектом JSON.`;
       }
 
       if (ok) {
@@ -213,7 +213,7 @@ export async function* runAgent(
           }
           // A failing tool never ends the turn; the model decides what to do.
           ok = false;
-          text = `Error: ${error instanceof Error ? error.message : "the tool failed"}`;
+          text = `Ошибка: ${error instanceof Error ? error.message : "инструмент не сработал"}`;
         }
       }
 

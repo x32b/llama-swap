@@ -7,9 +7,9 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 /** "5 minutes ago", "yesterday"; "just now" under a minute. */
 export function formatRelativeTime(timestamp: number, now = Date.now()): string {
   const diff = now - timestamp;
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat("ru", { numeric: "auto" });
   for (const [unit, ms] of UNITS) {
     if (Math.abs(diff) >= ms) return rtf.format(-Math.round(diff / ms), unit);
   }
-  return "just now";
+  return "только что";
 }

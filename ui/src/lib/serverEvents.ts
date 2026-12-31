@@ -21,7 +21,7 @@ function startServerEvents(
       if (!response.ok || !response.body ||
           !response.headers.get("Content-Type")?.startsWith("text/event-stream")) {
         await response.body?.cancel();
-        throw new Error(`Event stream returned HTTP ${response.status}`);
+        throw new Error(`Поток событий вернул HTTP ${response.status}`);
       }
 
       delay = 1000;

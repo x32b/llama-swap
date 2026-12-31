@@ -39,7 +39,7 @@
   const show = $derived($limit >= 2 && $available);
 
   async function clear() {
-    if (!confirm("Erase all saved conversations?")) return;
+    if (!confirm("Удалить все сохранённые диалоги?")) return;
     await history.clear();
     items = [];
     onCleared?.();
@@ -50,28 +50,28 @@
 <DropdownMenu.Root bind:open>
   <DropdownMenu.Trigger>
     {#snippet child({ props })}
-      <Button {...props} variant="outline" class="shrink-0" {disabled} title="History">
+      <Button {...props} variant="outline" class="shrink-0" {disabled} title="История">
         <History />
-        <span class="hidden sm:inline">History</span>
+        <span class="hidden sm:inline">История</span>
       </Button>
     {/snippet}
   </DropdownMenu.Trigger>
   <DropdownMenu.Content align="start" class="max-h-80 w-72 overflow-y-auto">
     {#if items.length === 0}
-      <div class="text-muted-foreground px-2 py-1.5 text-sm">No saved history</div>
+      <div class="text-muted-foreground px-2 py-1.5 text-sm">Сохранённой истории нет</div>
     {:else}
       {#each items as item (item.id)}
         <DropdownMenu.Item onSelect={() => onSelect(item.id)} class="flex-col items-start gap-0">
           <span class="w-full truncate {item.id === $activeId ? 'font-semibold' : ''}">{item.title}</span>
           <span class="text-muted-foreground text-xs">
-            {formatRelativeTime(item.updatedAt)}{item.id === $activeId ? " · current" : ""}
+            {formatRelativeTime(item.updatedAt)}{item.id === $activeId ? " · текущий" : ""}
           </span>
         </DropdownMenu.Item>
       {/each}
     {/if}
     <DropdownMenu.Separator />
     <DropdownMenu.Item variant="destructive" disabled={items.length === 0} onSelect={clear}>
-      Clear history
+      Очистить историю
     </DropdownMenu.Item>
   </DropdownMenu.Content>
 </DropdownMenu.Root>

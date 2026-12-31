@@ -23,8 +23,8 @@
 <button
   type="button"
   class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex {btnSize} shrink-0 items-center justify-center disabled:opacity-50"
-  title={lockedLoad ? ($pausedModels[model.id] === true ? "Model is locked" : "Inference is locked") : model.state === "ready" ? "Unload" : $pendingLoads[model.id] ? "Cancel" : "Load"}
-  aria-label={model.state === "ready" ? "Unload model" : "Load model"}
+  title={lockedLoad ? ($pausedModels[model.id] === true ? "Модель заблокирована" : "Генерация заблокирована") : model.state === "ready" ? "Выгрузить" : $pendingLoads[model.id] ? "Отменить" : "Загрузить"}
+  aria-label={model.state === "ready" ? "Выгрузить модель" : "Загрузить модель"}
   disabled={busy || lockedLoad}
   onclick={() => onToggleLoad(model)}
 >

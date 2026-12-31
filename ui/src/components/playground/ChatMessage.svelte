@@ -192,7 +192,7 @@
         pre.setAttribute('data-copy-btn', 'true');
         const btn = document.createElement('button');
         btn.className = 'code-copy-btn';
-        btn.title = 'Copy code';
+        btn.title = 'Копировать код';
         btn.innerHTML = COPY_SVG;
         btn.addEventListener('click', async () => {
           const text = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
@@ -227,18 +227,18 @@
             aria-expanded={showReasoning}
           >
             <Brain class="size-3.5 shrink-0" />
-            <span class="font-medium">Reasoning</span>
+            <span class="font-medium">Рассуждение</span>
             {#if stats?.reasoning}
               <MessageStats phase={stats.reasoning} kind="reasoning" />
             {:else}
               <span>
-                {reasoning_content.length} chars{#if !isReasoning && reasoningTimeMs > 0}, {formatDuration(reasoningTimeMs, { precision: 1, subSecondMs: true })}{/if}
+                {reasoning_content.length} симв.{#if !isReasoning && reasoningTimeMs > 0}, {formatDuration(reasoningTimeMs, { precision: 1, subSecondMs: true })}{/if}
               </span>
             {/if}
             {#if isReasoning}
               <span class="flex items-center gap-1">
                 <span class="bg-primary h-1.5 w-1.5 animate-pulse rounded-full"></span>
-                thinking…
+                размышляет…
               </span>
             {/if}
             {#if showReasoning}
@@ -263,7 +263,7 @@
             >
               <img
                 src={imageUrl}
-                alt="Image {idx + 1}"
+                alt="Изображение {idx + 1}"
                 class="max-h-64"
               />
             </button>
@@ -312,13 +312,13 @@
                   size="icon-xs"
                   class="text-muted-foreground"
                   onclick={onRegenerate}
-                  title={interrupted ? "Retry" : "Regenerate response"}
+                  title={interrupted ? "Повторить" : "Регенерировать ответ"}
                 >
                   <RefreshCw />
                 </Button>
               {/if}
               {#if interrupted === "cancelled"}
-                <span class="text-muted-foreground px-1 text-xs">Cancelled</span>
+                <span class="text-muted-foreground px-1 text-xs">Отменено</span>
               {/if}
               {#if hasMessageText}
                 <Button
@@ -326,7 +326,7 @@
                   size="icon-xs"
                   class="text-muted-foreground"
                   onclick={copyToClipboard}
-                  title={copied ? "Copied!" : "Copy to clipboard"}
+                  title={copied ? "Скопировано!" : "Копировать в буфер обмена"}
                 >
                   {#if copied}
                     <Check class="text-success" />
@@ -339,7 +339,7 @@
                   size="icon-xs"
                   class={showRaw ? "text-primary" : "text-muted-foreground"}
                   onclick={() => showRaw = !showRaw}
-                  title={showRaw ? "Show rendered" : "Show raw"}
+                  title={showRaw ? "Показать форматированный" : "Показать исходный"}
                 >
                   <Code />
                 </Button>
@@ -350,7 +350,7 @@
             <button
               class="text-muted-foreground hover:text-foreground ml-auto inline-flex items-center gap-1 rounded-md px-1 py-0.5 transition-colors"
               onclick={() => statsExpanded = !statsExpanded}
-              title={statsExpanded ? "Hide detailed stats" : "Show detailed stats"}
+              title={statsExpanded ? "Скрыть подробную статистику" : "Показать подробную статистику"}
               aria-expanded={statsExpanded}
             >
               {#if statsExpanded}
@@ -378,13 +378,13 @@
             onkeydown={handleKeyDown}
           />
           <div class="flex justify-end gap-1">
-            <Button variant="ghost" size="sm" onclick={cancelEdit} title="Cancel">
+            <Button variant="ghost" size="sm" onclick={cancelEdit} title="Отмена">
               <X />
-              Cancel
+              Отмена
             </Button>
-            <Button size="sm" onclick={saveEdit} title="Save and resend">
+            <Button size="sm" onclick={saveEdit} title="Сохранить и отправить повторно">
               <Save />
-              Send
+              Отправить
             </Button>
           </div>
         </div>
@@ -399,7 +399,7 @@
                 >
                   <img
                     src={imageUrl}
-                    alt="Image {idx + 1}"
+                    alt="Изображение {idx + 1}"
                     class="max-w-[200px]"
                   />
                 </button>
@@ -428,7 +428,7 @@
                 size="icon-xs"
                 class="text-muted-foreground"
                 onclick={copyToClipboard}
-                title={copied ? "Copied!" : "Copy to clipboard"}
+                title={copied ? "Скопировано!" : "Копировать в буфер обмена"}
               >
                 {#if copied}
                   <Check class="text-success" />
@@ -438,7 +438,7 @@
               </Button>
             {/if}
             {#if canEdit}
-              <Button variant="ghost" size="icon-xs" class="text-muted-foreground" onclick={startEdit} title="Edit message">
+              <Button variant="ghost" size="icon-xs" class="text-muted-foreground" onclick={startEdit} title="Изменить сообщение">
                 <Pencil />
               </Button>
             {/if}
@@ -452,8 +452,8 @@
 {#if showEditDialog}
   <TextEditDialog
     value={textContent}
-    title="Edit message"
-    saveLabel="Send"
+    title="Изменить сообщение"
+    saveLabel="Отправить"
     onsave={saveDialogEdit}
     oncancel={() => (showEditDialog = false)}
   />
@@ -471,7 +471,7 @@
     <button
       class="absolute right-4 top-4 rounded-lg bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
       onclick={() => closeModal()}
-      title="Close"
+      title="Закрыть"
     >
       <X class="size-6" />
     </button>

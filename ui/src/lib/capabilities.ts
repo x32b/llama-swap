@@ -3,15 +3,15 @@ import type { Model } from "./types";
 // Canonical capability key -> human label. Shared by the model Details tab
 // and the Models list so labels live in exactly one place.
 export const capabilityLabels: Record<string, string> = {
-  vision: "Vision",
-  audio_transcriptions: "Transcription",
-  audio_speech: "Speech",
-  image_generation: "Image Gen",
-  image_to_image: "Img→Img",
-  function_calling: "Function Calling",
-  reranker: "Reranker",
-  embeddings: "Embeddings",
-  decisions: "Decisions",
+  vision: "Зрение",
+  audio_transcriptions: "Транскрипция",
+  audio_speech: "Речь",
+  image_generation: "Генерация изображений",
+  image_to_image: "Изобр.→Изобр.",
+  function_calling: "Вызов функций",
+  reranker: "Переранжирование",
+  embeddings: "Эмбеддинги",
+  decisions: "Решения",
 };
 
 export interface CapabilityBadge {

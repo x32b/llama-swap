@@ -106,7 +106,7 @@ describe("loadCases", () => {
         "- id: ops\n  question: q\n  expect_regex: [q]\n",
       );
       await expect(loadCases(dir)).rejects.toThrow(
-        /duplicate case id.*operations\/b.yaml.*routing\/duplicate.yaml/,
+        /duplicate case id.*operations[\\/]b\.yaml.*routing[\\/]duplicate\.yaml/,
       );
     } finally {
       await rm(dir, { recursive: true, force: true });

@@ -13,7 +13,7 @@
   import { peerConfigYaml } from "../lib/tailcatPeerConfig";
 
   const DOTS_MASK = "•".repeat(24);
-  const REDACTED_TOKEN = "(redacted)";
+  const REDACTED_TOKEN = "(скрыто)";
 
   const storedPageSize = persistentStore<number>("tailcat-activity-page-size", 25);
   let rows = $state<ActivityLogEntry[]>([]);
@@ -100,13 +100,13 @@
       {#if $tailcatStatus.enabled && $tailcatStatus.address}
         <Tabs value="token">
           <TabsList variant="line">
-            <TabsTrigger value="token">Token</TabsTrigger>
-            <TabsTrigger value="peer-config">Peer Config</TabsTrigger>
+            <TabsTrigger value="token">Токен</TabsTrigger>
+            <TabsTrigger value="peer-config">Конфигурация узла</TabsTrigger>
           </TabsList>
 
           <TabsContent value="token" class="mt-4 space-y-2">
             <p class="text-muted-foreground text-sm">
-              Treat this case-sensitive token like a capability: anyone holding it can attempt to connect.
+              Относитесь к этому токену, чувствительному к регистру, как к полномочию: любой, у кого он есть, может попытаться подключиться.
             </p>
             <div class="relative">
               <code class="bg-muted block overflow-x-auto rounded-md px-3 py-2 pr-18 text-xs">
@@ -117,7 +117,7 @@
                   variant="secondary"
                   size="icon-sm"
                   onclick={() => (tokenRevealed = !tokenRevealed)}
-                  aria-label={tokenRevealed ? "Hide Tailcat connection token" : "Reveal Tailcat connection token"}
+                  aria-label={tokenRevealed ? "Скрыть токен подключения Tailcat" : "Показать токен подключения Tailcat"}
                 >
                   {#if tokenRevealed}<EyeOff class="size-4" />{:else}<Eye class="size-4" />{/if}
                 </Button>
@@ -125,7 +125,7 @@
                   variant="secondary"
                   size="icon-sm"
                   onclick={copyAddress}
-                  aria-label="Copy Tailcat connection token"
+                  aria-label="Копировать токен подключения Tailcat"
                 >
                   {#if copied}<Check class="size-4 text-green-600" />{:else}<Copy class="size-4" />{/if}
                 </Button>
@@ -136,12 +136,12 @@
           <TabsContent value="peer-config" class="mt-4 space-y-2">
             {#if $tailcatStatus.models.length === 0}
               <p class="text-muted-foreground text-sm">
-                This Tailcat listener isn't exposing any models yet, so there's nothing to share.
+                Этот слушатель Tailcat пока не предоставляет модели, поэтому делиться нечем.
               </p>
             {:else}
               <p class="text-muted-foreground text-sm">
-                Copy a ready-to-paste <code>peers</code> entry, including the exposed models, for a friend to add to
-                their own config so they can route requests through this server.
+                Скопируйте готовый фрагмент <code>peers</code> с предоставляемыми моделями, чтобы друг добавил его в свой
+                конфиг и смог маршрутизировать запросы через этот сервер.
               </p>
               <div class="relative">
                 <code class="bg-muted block overflow-x-auto rounded-md px-3 py-2 pr-18 text-xs whitespace-pre"
@@ -155,7 +155,7 @@
                     variant="secondary"
                     size="icon-sm"
                     onclick={() => (configRevealed = !configRevealed)}
-                    aria-label={configRevealed ? "Hide connection token" : "Reveal connection token"}
+                    aria-label={configRevealed ? "Скрыть токен подключения" : "Показать токен подключения"}
                   >
                     {#if configRevealed}<EyeOff class="size-4" />{:else}<Eye class="size-4" />{/if}
                   </Button>
@@ -163,7 +163,7 @@
                     variant="secondary"
                     size="icon-sm"
                     onclick={copyPeerConfig}
-                    aria-label="Copy peer configuration"
+                    aria-label="Копировать конфигурацию узла"
                   >
                     {#if configCopied}<Check class="size-4 text-green-600" />{:else}<Copy class="size-4" />{/if}
                   </Button>
@@ -173,7 +173,7 @@
           </TabsContent>
         </Tabs>
       {:else}
-        <p class="text-muted-foreground text-sm">Tailcat is not currently available.</p>
+        <p class="text-muted-foreground text-sm">Tailcat сейчас недоступен.</p>
       {/if}
     </Card.Content>
   </Card.Root>
@@ -194,8 +194,8 @@
     {sort}
     {order}
     onSortChange={setSort}
-    title="Tailcat activity"
-    emptyMessage="No Tailcat activity recorded"
+    title="Активность Tailcat"
+    emptyMessage="Активность Tailcat не зафиксирована"
     cardClass="min-h-[30rem] overflow-auto"
   />
 </div>

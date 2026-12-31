@@ -94,21 +94,21 @@
     <Card.Title class="text-sm font-semibold">{title}</Card.Title>
     <Card.Action>
       <div class="flex items-center gap-1">
-        <Button variant="ghost" size="icon-sm" onclick={toggleFontSize} title="Change font size">
+        <Button variant="ghost" size="icon-sm" onclick={toggleFontSize} title="Изменить размер шрифта">
           <Type />
         </Button>
-        <Button variant="ghost" size="icon-sm" onclick={toggleWrapText} title="Toggle text wrap">
+        <Button variant="ghost" size="icon-sm" onclick={toggleWrapText} title="Переключить перенос текста">
           <WrapText class={$wrapTextStore ? "text-primary" : ""} />
         </Button>
-        <Button variant="ghost" size="icon-sm" onclick={toggleFilter} title="Toggle filter">
+        <Button variant="ghost" size="icon-sm" onclick={toggleFilter} title="Переключить фильтр">
           {#if $showFilterStore}<SearchX />{:else}<Search />{/if}
         </Button>
       </div>
     </Card.Action>
     {#if $showFilterStore}
       <div class="flex w-full items-center gap-2 pt-2">
-        <Input type="text" class="h-8" placeholder="Filter logs (regex)..." bind:value={filterRegex} />
-        <Button variant="ghost" size="icon-sm" onclick={() => (filterRegex = "")} aria-label="Clear filter">
+        <Input type="text" class="h-8" placeholder="Фильтр логов (regex)..." bind:value={filterRegex} />
+        <Button variant="ghost" size="icon-sm" onclick={() => (filterRegex = "")} aria-label="Очистить фильтр">
           <CircleX />
         </Button>
       </div>

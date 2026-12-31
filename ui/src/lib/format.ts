@@ -11,14 +11,14 @@ export interface FormatDurationOptions {
 export function formatDuration(ms: number, opts: FormatDurationOptions = {}): string {
   const { precision = 2, subSecondMs = false } = opts;
   if (subSecondMs && ms < 1000) {
-    return `${ms.toFixed(0)}ms`;
+    return `${ms.toFixed(0)} мс`;
   }
-  return `${(ms / 1000).toFixed(precision)}s`;
+  return `${(ms / 1000).toFixed(precision)} с`;
 }
 
 /** Format a tokens-per-second value; negative values are reported as "unknown". */
 export function formatSpeed(speed: number): string {
-  return speed < 0 ? "unknown" : speed.toFixed(2) + " t/s";
+  return speed < 0 ? "неизвестно" : speed.toFixed(2) + " токенов/с";
 }
 
 /**
@@ -26,20 +26,20 @@ export function formatSpeed(speed: number): string {
  * those are rendered as "unknown" instead of a negative number.
  */
 export function formatTokenCount(count: number): string {
-  return count < 0 ? "unknown" : count.toLocaleString();
+  return count < 0 ? "неизвестно" : count.toLocaleString();
 }
 
 /** Format a byte count as B / KB / MB. */
 export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  if (bytes < 1024) return bytes + " Б";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " КБ";
+  return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
 }
 
 /** Format a hardware capacity using binary units through TiB. */
 export function formatCapacity(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "Not detected";
-  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  if (!Number.isFinite(bytes) || bytes <= 0) return "Не определено";
+  const units = ["Б", "КиБ", "МиБ", "ГиБ", "ТиБ"];
   let value = bytes;
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) {
@@ -69,12 +69,12 @@ export function formatRelativeTime(timestamp: string): string {
   const now = new Date();
   const date = new Date(timestamp);
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-  if (diffInSeconds < 5) return "now";
-  if (diffInSeconds < 60) return `${diffInSeconds}s ago`;
+  if (diffInSeconds < 5) return "сейчас";
+  if (diffInSeconds < 60) return `${diffInSeconds} с назад`;
   const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+  if (diffInMinutes < 60) return `${diffInMinutes} мин назад`;
   const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) return `${diffInHours}h ago`;
+  if (diffInHours < 24) return `${diffInHours} ч назад`;
   return formatAbsoluteTime(timestamp);
 }
 
@@ -85,10 +85,10 @@ export function formatRelativeTime(timestamp: string): string {
  */
 export function formatUptime(ms: number): string {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-  if (totalSeconds < 60) return `${totalSeconds}s`;
+  if (totalSeconds < 60) return `${totalSeconds} с`;
   const totalMinutes = Math.floor(totalSeconds / 60);
-  if (totalMinutes < 60) return `${totalMinutes}m ${totalSeconds % 60}s`;
+  if (totalMinutes < 60) return `${totalMinutes} мин ${totalSeconds % 60} с`;
   const totalHours = Math.floor(totalMinutes / 60);
-  if (totalHours < 24) return `${totalHours}h ${totalMinutes % 60}m`;
-  return `${Math.floor(totalHours / 24)}d ${totalHours % 24}h`;
+  if (totalHours < 24) return `${totalHours} ч ${totalMinutes % 60} мин`;
+  return `${Math.floor(totalHours / 24)} д ${totalHours % 24} ч`;
 }

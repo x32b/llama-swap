@@ -37,7 +37,7 @@
     const form = event.currentTarget as HTMLFormElement;
     const key = String(new FormData(form).get("password") ?? "").trim();
     if (!key) {
-      error = "Enter an API key.";
+      error = "Введите API-ключ.";
       return;
     }
     error = "";
@@ -48,16 +48,16 @@
         opened = true;
         acceptSession();
       } else if (isAuthRejection(response)) {
-        error = "Access denied. Check your API key and try again.";
+        error = "Доступ запрещён. Проверьте API-ключ и попробуйте снова.";
       } else if (response.status === 429) {
-        error = "Too many sign-in attempts. Wait a moment and try again.";
+        error = "Слишком много попыток входа. Подождите немного и попробуйте снова.";
       } else if (response.status === 400) {
-        error = "This API key is too long for a browser session.";
+        error = "Этот API-ключ слишком длинный для сессии браузера.";
       } else {
-        error = "Could not sign in. Try again.";
+        error = "Не удалось войти. Попробуйте снова.";
       }
     } catch {
-      error = "Could not reach llama-swap. Try again.";
+      error = "Не удалось подключиться к llama-swap. Попробуйте снова.";
     } finally {
       submitting = false;
     }
@@ -100,16 +100,16 @@
         <KeyRound class="size-5" aria-hidden="true" />
       </div>
       {#if unavailable}
-        <h1 id="sign-in-title" class="text-xl font-semibold tracking-tight">Could not connect</h1>
-        <p class="text-muted-foreground mt-2 text-sm">Check that llama-swap is running and try again.</p>
-        <Button class="mt-6 w-full" onclick={check}>Retry</Button>
+        <h1 id="sign-in-title" class="text-xl font-semibold tracking-tight">Не удалось подключиться</h1>
+        <p class="text-muted-foreground mt-2 text-sm">Проверьте, что llama-swap запущен, и попробуйте снова.</p>
+        <Button class="mt-6 w-full" onclick={check}>Повторить</Button>
       {:else}
-        <h1 id="sign-in-title" class="text-xl font-semibold tracking-tight">Sign in to {$appTitle}</h1>
-        <p class="text-muted-foreground mt-2 text-sm">Use an API key from your llama-swap configuration.</p>
+        <h1 id="sign-in-title" class="text-xl font-semibold tracking-tight">Вход в {$appTitle}</h1>
+        <p class="text-muted-foreground mt-2 text-sm">Используйте API-ключ из вашей конфигурации llama-swap.</p>
         <form method="post" class="mt-6 grid gap-4" onsubmit={submit}>
           <input type="text" name="username" autocomplete="username" value="llama-swap" hidden />
           <div class="grid gap-2">
-            <label for="api-key" class="text-sm font-medium">API key</label>
+            <label for="api-key" class="text-sm font-medium">API-ключ</label>
             <Input
               id="api-key"
               name="password"
@@ -128,7 +128,7 @@
           </div>
           <Button type="submit" disabled={submitting} class="bg-foreground text-background hover:bg-foreground/85 h-10 w-full">
             {#if submitting}<Loader2 class="size-4 animate-spin" />{/if}
-            {submitting ? "Signing in…" : "Sign in"}
+            {submitting ? "Вход…" : "Войти"}
           </Button>
         </form>
       {/if}
@@ -143,7 +143,7 @@
 {/if}
 
 {#if checking}
-  <main class="bg-background grid min-h-dvh place-items-center" aria-label="Checking access">
+  <main class="bg-background grid min-h-dvh place-items-center" aria-label="Проверка доступа">
     <Loader2 class="text-muted-foreground size-6 animate-spin" />
   </main>
 {:else if opened && $loginRequired}

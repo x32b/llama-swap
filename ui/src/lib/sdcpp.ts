@@ -51,70 +51,70 @@ const cacheModes = ["disabled", "easycache", "ucache", "dbcache", "taylorseer", 
 
 export const sdcppSections: SdcppSection[] = [
   {
-    title: "Video",
+    title: "Видео",
     fields: [
-      { path: "width", label: "Width", kind: "number", min: 64, step: 8 },
-      { path: "height", label: "Height", kind: "number", min: 64, step: 8 },
-      { path: "video_frames", label: "Frames", kind: "number", min: 1 },
+      { path: "width", label: "Ширина", kind: "number", min: 64, step: 8 },
+      { path: "height", label: "Высота", kind: "number", min: 64, step: 8 },
+      { path: "video_frames", label: "Кадры", kind: "number", min: 1 },
       { path: "fps", label: "FPS", kind: "number", min: 1 },
-      { path: "seed", label: "Seed (-1 = random)", kind: "number", min: -1 },
-      { path: "strength", label: "Image strength", kind: "number", min: 0, max: 1, step: 0.05 },
-      { path: "clip_skip", label: "CLIP skip", kind: "number", min: -1 },
+      { path: "seed", label: "Seed (-1 = случайное)", kind: "number", min: -1 },
+      { path: "strength", label: "Сила изображения", kind: "number", min: 0, max: 1, step: 0.05 },
+      { path: "clip_skip", label: "Пропуск CLIP", kind: "number", min: -1 },
     ],
   },
   {
-    title: "Sampling",
+    title: "Сэмплирование",
     fields: [
-      { path: "sample_params.sample_steps", label: "Steps", kind: "number", min: 1 },
-      { path: "sample_params.sample_method", label: "Sampler", kind: "choice", choices: (c) => c?.samplers },
-      { path: "sample_params.scheduler", label: "Scheduler", kind: "choice", choices: (c) => c?.schedulers },
-      { path: "sample_params.guidance.txt_cfg", label: "CFG scale", kind: "number", min: 0, step: 0.5 },
-      { path: "sample_params.guidance.img_cfg", label: "Image CFG", kind: "number", min: 0, step: 0.5 },
-      { path: "sample_params.guidance.distilled_guidance", label: "Distilled guidance", kind: "number", min: 0, step: 0.5 },
-      { path: "sample_params.flow_shift", label: "Flow shift", kind: "number", step: 0.5 },
+      { path: "sample_params.sample_steps", label: "Шаги", kind: "number", min: 1 },
+      { path: "sample_params.sample_method", label: "Сэмплер", kind: "choice", choices: (c) => c?.samplers },
+      { path: "sample_params.scheduler", label: "Планировщик", kind: "choice", choices: (c) => c?.schedulers },
+      { path: "sample_params.guidance.txt_cfg", label: "Масштаб CFG", kind: "number", min: 0, step: 0.5 },
+      { path: "sample_params.guidance.img_cfg", label: "CFG изображения", kind: "number", min: 0, step: 0.5 },
+      { path: "sample_params.guidance.distilled_guidance", label: "Дистиллированный guidance", kind: "number", min: 0, step: 0.5 },
+      { path: "sample_params.flow_shift", label: "Сдвиг потока", kind: "number", step: 0.5 },
       { path: "sample_params.eta", label: "Eta", kind: "number", min: 0, step: 0.1 },
-      { path: "sample_params.custom_sigmas", label: "Custom sigmas", kind: "list" },
+      { path: "sample_params.custom_sigmas", label: "Пользовательские сигмы", kind: "list" },
     ],
   },
   {
-    title: "High-noise stage",
+    title: "Этап высокого шума",
     feature: "high_noise_sample_params",
     fields: [
-      { path: "high_noise_sample_params.sample_steps", label: "Steps", kind: "number", min: -1 },
-      { path: "moe_boundary", label: "MoE boundary", kind: "number", min: 0, max: 1, step: 0.025 },
+      { path: "high_noise_sample_params.sample_steps", label: "Шаги", kind: "number", min: -1 },
+      { path: "moe_boundary", label: "Граница MoE", kind: "number", min: 0, max: 1, step: 0.025 },
     ],
   },
   {
-    title: "Output and preview",
+    title: "Вывод и предпросмотр",
     fields: [
-      { path: "output_format", label: "Format", kind: "choice", choices: (c) => c?.output_formats_by_mode?.vid_gen },
-      { path: "output_compression", label: "Quality (0-100)", kind: "number", min: 0, max: 100 },
-      { path: "preview", label: "Live preview", kind: "choice", choices: (c) => c?.preview_modes },
-      { path: "preview_interval", label: "Preview every N steps", kind: "number", min: 1 },
+      { path: "output_format", label: "Формат", kind: "choice", choices: (c) => c?.output_formats_by_mode?.vid_gen },
+      { path: "output_compression", label: "Качество (0-100)", kind: "number", min: 0, max: 100 },
+      { path: "preview", label: "Предпросмотр в реальном времени", kind: "choice", choices: (c) => c?.preview_modes },
+      { path: "preview_interval", label: "Предпросмотр каждые N шагов", kind: "number", min: 1 },
     ],
   },
   {
-    title: "VAE tiling",
+    title: "Тайлинг VAE",
     feature: "vae_tiling",
     fields: [
-      { path: "vae_tiling_params.enabled", label: "Spatial tiling", kind: "toggle" },
-      { path: "vae_tiling_params.temporal_tiling", label: "Temporal tiling", kind: "toggle" },
-      { path: "vae_tiling_params.tile_size_w", label: "Tile width", kind: "number", min: 0 },
-      { path: "vae_tiling_params.tile_size_h", label: "Tile height", kind: "number", min: 0 },
-      { path: "vae_tiling_params.target_overlap", label: "Overlap", kind: "number", min: 0, max: 1, step: 0.05 },
-      { path: "vae_tiling_params.rel_size_w", label: "Relative width", kind: "number", min: 0, step: 0.1 },
-      { path: "vae_tiling_params.rel_size_h", label: "Relative height", kind: "number", min: 0, step: 0.1 },
-      { path: "vae_tiling_params.extra_tiling_args", label: "Extra arguments", kind: "text" },
+      { path: "vae_tiling_params.enabled", label: "Пространственный тайлинг", kind: "toggle" },
+      { path: "vae_tiling_params.temporal_tiling", label: "Временной тайлинг", kind: "toggle" },
+      { path: "vae_tiling_params.tile_size_w", label: "Ширина тайла", kind: "number", min: 0 },
+      { path: "vae_tiling_params.tile_size_h", label: "Высота тайла", kind: "number", min: 0 },
+      { path: "vae_tiling_params.target_overlap", label: "Перекрытие", kind: "number", min: 0, max: 1, step: 0.05 },
+      { path: "vae_tiling_params.rel_size_w", label: "Относительная ширина", kind: "number", min: 0, step: 0.1 },
+      { path: "vae_tiling_params.rel_size_h", label: "Относительная высота", kind: "number", min: 0, step: 0.1 },
+      { path: "vae_tiling_params.extra_tiling_args", label: "Дополнительные аргументы", kind: "text" },
     ],
   },
   {
-    title: "Caching",
+    title: "Кэширование",
     feature: "cache",
     fields: [
-      { path: "cache_mode", label: "Mode", kind: "choice", choices: () => cacheModes },
-      { path: "cache_option", label: "Options", kind: "text" },
-      { path: "scm_mask", label: "SCM mask", kind: "text" },
-      { path: "scm_policy_dynamic", label: "Dynamic SCM policy", kind: "toggle" },
+      { path: "cache_mode", label: "Режим", kind: "choice", choices: () => cacheModes },
+      { path: "cache_option", label: "Параметры", kind: "text" },
+      { path: "scm_mask", label: "Маска SCM", kind: "text" },
+      { path: "scm_policy_dynamic", label: "Динамическая политика SCM", kind: "toggle" },
     ],
   },
 ];
@@ -127,32 +127,32 @@ export interface SdcppMedia {
 }
 
 export const sdcppMedia: SdcppMedia[] = [
-  { key: "init_image", label: "First frame", accept: "image/*", multiple: false },
-  { key: "end_image", label: "Last frame", accept: "image/*", multiple: false },
-  { key: "ref_images", label: "Reference images", accept: "image/*", multiple: true },
-  { key: "ref_videos", label: "Reference videos", accept: "video/*,image/webp", multiple: true },
-  { key: "ref_video_audios", label: "Reference video soundtracks", accept: "audio/*", multiple: true },
-  { key: "ref_audios", label: "Reference audio", accept: "audio/*", multiple: true },
-  { key: "control_frames", label: "Control frames", accept: "image/*", multiple: true },
-  { key: "control_video", label: "Control video", accept: "video/*,image/webp", multiple: false },
+  { key: "init_image", label: "Первый кадр", accept: "image/*", multiple: false },
+  { key: "end_image", label: "Последний кадр", accept: "image/*", multiple: false },
+  { key: "ref_images", label: "Референсные изображения", accept: "image/*", multiple: true },
+  { key: "ref_videos", label: "Референсные видео", accept: "video/*,image/webp", multiple: true },
+  { key: "ref_video_audios", label: "Звуковые дорожки референсных видео", accept: "audio/*", multiple: true },
+  { key: "ref_audios", label: "Референсное аудио", accept: "audio/*", multiple: true },
+  { key: "control_frames", label: "Управляющие кадры", accept: "image/*", multiple: true },
+  { key: "control_video", label: "Управляющее видео", accept: "video/*,image/webp", multiple: false },
 ];
 
-const maskInput: SdcppMedia = { key: "mask_image", label: "Mask", accept: "image/*", multiple: false };
+const maskInput: SdcppMedia = { key: "mask_image", label: "Маска", accept: "image/*", multiple: false };
 export const imageMedia: SdcppMedia[] = [
-  { key: "init_image", label: "Initial image", accept: "image/*", multiple: false },
+  { key: "init_image", label: "Исходное изображение", accept: "image/*", multiple: false },
   maskInput,
-  { key: "ref_images", label: "Reference images", accept: "image/*", multiple: true },
+  { key: "ref_images", label: "Референсные изображения", accept: "image/*", multiple: true },
 ];
 
 export const imageSections: SdcppSection[] = sdcppSections
   .filter((s) => s.feature !== "high_noise_sample_params")
   .map(section => ({
     ...section,
-    title: section.title === "Video" ? "Image" : section.title,
+    title: section.title === "Видео" ? "Изображение" : section.title,
     fields: section.fields.filter(f => !["video_frames", "fps", "vae_tiling_params.temporal_tiling"].includes(f.path))
       .map(f => f.path === "output_format" ? {...f, choices: (c: SdcppCapabilities | null) => c?.output_formats_by_mode?.img_gen} : f),
   }));
-imageSections[0].fields.push({ path: "batch_count", label: "Images", kind: "number", min: 1 });
+imageSections[0].fields.push({ path: "batch_count", label: "Изображения", kind: "number", min: 1 });
 
 const listPaths = new Set(sdcppSections.flatMap((s) => s.fields.filter((f) => f.kind === "list").map((f) => f.path)));
 
@@ -190,7 +190,7 @@ export function buildSdcppRequest(
 function parseNumbers(text: string, path: string): number[] {
   return text.split(",").filter((part) => part.trim()).map((part) => {
     const n = Number(part);
-    if (!Number.isFinite(n)) throw new Error(`${path}: "${part.trim()}" is not a number`);
+    if (!Number.isFinite(n)) throw new Error(`${path}: "${part.trim()}" не является числом`);
     return n;
   });
 }
@@ -256,7 +256,7 @@ export async function waitForSdcppVideo(
   signal: AbortSignal,
 ): Promise<Blob> {
   const job = await pollSdcpp(id, onUpdate, signal);
-  if (!job.result?.b64_json) throw new Error("The server completed the job without a video.");
+  if (!job.result?.b64_json) throw new Error("Сервер завершил задачу без видео.");
   const bytes = Uint8Array.from(atob(job.result.b64_json), (c) => c.charCodeAt(0));
   return new Blob([bytes], { type: job.result.mime_type });
 }
@@ -281,7 +281,7 @@ export function cancelSdcppJob(id: string): Promise<void> {
 // Keep the POST alive until we have the ID needed to cancel an accepted job.
 export async function createSdcppImage(request: Record<string, unknown>): Promise<string> {
   const { id } = await createSdcppJob("img_gen", request);
-  if (!id) throw new Error("The server did not return an image job ID.");
+  if (!id) throw new Error("Сервер не вернул идентификатор задачи генерации изображения.");
   return id;
 }
 
@@ -292,7 +292,7 @@ export async function waitForSdcppImages(
 ): Promise<string[]> {
   signal.throwIfAborted();
   const { result } = await pollSdcpp(id, update, signal);
-  if (!result?.images?.length) throw new Error("The server completed the job without images.");
+  if (!result?.images?.length) throw new Error("Сервер завершил задачу без изображений.");
   const format = result.output_format ?? "png";
   return result.images.map(img => "data:image/" + format + ";base64," + img.b64_json);
 }

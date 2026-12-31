@@ -2,15 +2,18 @@
   import type { EmbeddingScene } from "../../lib/embeddingStage";
   import type { EmbeddingArtwork } from "../../lib/embeddingThemes";
 
-  let { artwork, comparison = false, picture, load, helpId, label, placeholder }: {
+  let { artwork, comparison = false, picture, name, load, helpId, label, placeholder }: {
     artwork?: () => Promise<EmbeddingArtwork>;
     comparison?: boolean;
     picture: string;
+    name?: string;
     load: () => Promise<{ createScene: (canvas: HTMLCanvasElement, still: boolean) => EmbeddingScene }>;
     helpId: string;
     label?: string;
     placeholder: string;
   } = $props();
+
+  const pictureName = $derived(name ?? picture);
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let scene = $state.raw<EmbeddingScene | null>(null);
@@ -56,7 +59,7 @@
       .then(({ vector, comparison, themes }) => {
         if (cancelled) return;
         const values = compare ? comparison : vector;
-        if (!values) throw new Error("The comparison embedding was missing");
+        if (!values) throw new Error("Отсутствует эмбеддинг для сравнения");
         target.show(values, themes);
         ready = true;
       })
@@ -78,7 +81,7 @@
         class:invisible={failure}
         role="application"
         tabindex={ready && !failure ? 0 : -1}
-        aria-label={label ? `${label}, rotatable 3D ${picture}` : `Rotatable 3D ${picture} generated from the embedding`}
+        aria-label={label ? `${label}, вращаемая 3D-модель ${pictureName}` : `Вращаемая 3D-модель ${pictureName}, созданная по эмбеддингу`}
         aria-describedby={helpId}
         onkeydown={(event) => scene?.handleKeyDown(event)}
       >
@@ -87,11 +90,11 @@
     {/key}
     {#if failure}
       <p class="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-white/70">
-        The {picture} could not be drawn: {failure}. It needs WebGL 2 and a model that can embed multiple texts.
+        Не удалось отрисовать {pictureName}: {failure}. Требуются WebGL 2 и модель, способная эмбеддить несколько текстов.
       </p>
     {:else if !ready}
       <p class="pointer-events-none absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-white/70" role="status">
-        Preparing visualization…
+        Подготовка визуализации…
       </p>
     {/if}
   {:else}

@@ -191,7 +191,7 @@
       known.length > 0 &&
       !known.some((m) => m.id === settings.model || m.aliases?.includes(settings.model));
     if (gone) {
-      historyNotice = `Model "${settings.model}" is no longer available; using the selected model instead.`;
+      historyNotice = `Модель "${settings.model}" больше недоступна; используется выбранная модель.`;
     } else {
       selectedModelStore.set(settings.model);
     }
@@ -308,8 +308,8 @@
       patchLast({ interrupted: "cancelled" });
       return;
     }
-    const message = error instanceof Error ? error.message : "An error occurred";
-    patchLast({ content: lastText() + `\n\n**Error:** ${message}`, interrupted: "error" });
+    const message = error instanceof Error ? error.message : "Произошла ошибка";
+    patchLast({ content: lastText() + `\n\n**Ошибка:** ${message}`, interrupted: "error" });
   }
 
   /** The conversation to send, with the optional system prompt prepended. */
@@ -447,7 +447,7 @@
     <HistoryMenu {history} disabled={isStreaming} onSelect={selectHistory} onCleared={conversation.detach} />
     <ModelSelector
       bind:value={$selectedModelStore}
-      placeholder="Select a model..."
+      placeholder="Выберите модель..."
       disabled={isStreaming}
       match={{
         inputModalities: ["text", "image"],
@@ -457,12 +457,12 @@
       }}
     />
     <div class="flex shrink-0 gap-2">
-      <Button variant="outline" size="icon" onclick={() => (showSettings = true)} title="Chat settings">
+      <Button variant="outline" size="icon" onclick={() => (showSettings = true)} title="Настройки чата">
         <Settings />
       </Button>
-      <Button variant="outline" onclick={newChat} disabled={messages.length === 0 && !isStreaming} title="New chat">
+      <Button variant="outline" onclick={newChat} disabled={messages.length === 0 && !isStreaming} title="Новый чат">
         <SquarePen />
-        <span class="hidden sm:inline">New Chat</span>
+        <span class="hidden sm:inline">Новый чат</span>
       </Button>
     </div>
   </div>
@@ -478,7 +478,7 @@
       style={settingsStyle}
     >
       <Dialog.Header>
-        <Dialog.Title>Chat Settings</Dialog.Title>
+        <Dialog.Title>Настройки чата</Dialog.Title>
       </Dialog.Header>
 
       <!-- Stacking every setting in one scroll left the system prompt textarea
@@ -486,17 +486,17 @@
          tabs now and only one shows at a time. -->
       <Tabs value="prompt" class="flex flex-col gap-2">
         <TabsList variant="line" class="justify-start">
-          <TabsTrigger value="prompt">Prompt</TabsTrigger>
-          <TabsTrigger value="params">Parameters</TabsTrigger>
-          <TabsTrigger value="history">History</TabsTrigger>
+          <TabsTrigger value="prompt">Промпт</TabsTrigger>
+          <TabsTrigger value="params">Параметры</TabsTrigger>
+          <TabsTrigger value="history">История</TabsTrigger>
         </TabsList>
 
         <TabsContent value="prompt">
-          <Label class="sr-only" for="system-prompt">System Prompt</Label>
+          <Label class="sr-only" for="system-prompt">Системный промпт</Label>
           <Textarea
             id="system-prompt"
             class="resize-y min-h-24 max-h-[50dvh]"
-            placeholder="You are a helpful assistant..."
+            placeholder="Вы — полезный помощник..."
             rows={5}
             bind:value={$systemPromptStore}
             disabled={isStreaming}
@@ -505,7 +505,7 @@
 
         <TabsContent value="params" class="space-y-4">
           <div>
-            <Label class="mb-1" for="endpoint">Endpoint</Label>
+            <Label class="mb-1" for="endpoint">Конечная точка</Label>
             <Select.Root
               type="single"
               value={$endpointStore}
@@ -522,12 +522,12 @@
           <div>
             <div class="mb-1 flex items-center justify-between gap-2">
               <Label for="temperature">
-                Temperature: {$temperatureStore.toFixed(2)}
+                Температура: {$temperatureStore.toFixed(2)}
               </Label>
               <input
                 type="checkbox"
                 class="accent-primary"
-                aria-label="Enable Temperature"
+                aria-label="Включить температуру"
                 bind:checked={$parameterEnabledStore.temperature}
                 disabled={isStreaming}
               />
@@ -543,19 +543,19 @@
               disabled={isStreaming || !$parameterEnabledStore.temperature}
             />
             <div class="text-muted-foreground mt-1 flex justify-between text-xs">
-              <span>Precise (0)</span>
-              <span>Creative (2)</span>
+              <span>Точное (0)</span>
+              <span>Креативное (2)</span>
             </div>
           </div>
           <div>
             <div class="mb-1 flex items-center justify-between gap-2">
               <Label for="top-p">
-                Top P (nucleus): {$topPStore.toFixed(2)}
+                Top P (ядро): {$topPStore.toFixed(2)}
               </Label>
               <input
                 type="checkbox"
                 class="accent-primary"
-                aria-label="Enable Top P"
+                aria-label="Включить Top P"
                 bind:checked={$parameterEnabledStore.topP}
                 disabled={isStreaming}
               />
@@ -571,8 +571,8 @@
               disabled={isStreaming || !$parameterEnabledStore.topP}
             />
             <div class="text-muted-foreground mt-1 flex justify-between text-xs">
-              <span>Narrow (0.01)</span>
-              <span>Off (1)</span>
+              <span>Узкое (0.01)</span>
+              <span>Отключено (1)</span>
             </div>
           </div>
           <div>
@@ -583,7 +583,7 @@
               <input
                 type="checkbox"
                 class="accent-primary"
-                aria-label="Enable Min P"
+                aria-label="Включить Min P"
                 bind:checked={$parameterEnabledStore.minP}
                 disabled={isStreaming}
               />
@@ -598,7 +598,7 @@
               bind:value={$minPStore}
               disabled={isStreaming || !$parameterEnabledStore.minP}
             />
-            <p class="text-muted-foreground mt-1 text-xs">Off at 0. Only sent on /v1/chat/completions.</p>
+            <p class="text-muted-foreground mt-1 text-xs">При 0 отключено. Отправляется только в /v1/chat/completions.</p>
           </div>
           <div>
             <div class="mb-1 flex items-center justify-between gap-2">
@@ -606,7 +606,7 @@
               <input
                 type="checkbox"
                 class="accent-primary"
-                aria-label="Enable Top K"
+                aria-label="Включить Top K"
                 bind:checked={$parameterEnabledStore.topK}
                 disabled={isStreaming}
               />
@@ -620,21 +620,21 @@
               bind:value={$topKStore}
               disabled={isStreaming || !$parameterEnabledStore.topK}
             />
-            <p class="text-muted-foreground mt-1 text-xs">0 disables it. Not sent on /v1/responses.</p>
+            <p class="text-muted-foreground mt-1 text-xs">0 отключает параметр. Не отправляется в /v1/responses.</p>
           </div>
           <div>
             <div class="mb-1 flex items-center justify-between gap-2">
-              <Label for="max-tokens">Max Tokens</Label>
+              <Label for="max-tokens">Максимум токенов</Label>
               <input
                 type="checkbox"
                 class="accent-primary"
-                aria-label="Enable Max Tokens"
+                aria-label="Включить максимум токенов"
                 bind:checked={$parameterEnabledStore.maxTokens}
                 disabled={isStreaming}
               />
             </div>
             <Input id="max-tokens" type="number" min="1" bind:value={$maxTokensStore} disabled={isStreaming || !$parameterEnabledStore.maxTokens} />
-            <p class="text-muted-foreground mt-1 text-xs">Defaults to 4096 for /v1/messages when disabled.</p>
+            <p class="text-muted-foreground mt-1 text-xs">Если отключено, для /v1/messages используется 4096.</p>
           </div>
         </TabsContent>
 
@@ -644,14 +644,14 @@
       </Tabs>
 
       <Dialog.Footer>
-        <Button variant="outline" onclick={() => (showSettings = false)}>Done</Button>
+        <Button variant="outline" onclick={() => (showSettings = false)}>Готово</Button>
       </Dialog.Footer>
     </Dialog.Content>
   </Dialog.Root>
 
   <!-- Empty state for no models configured -->
   {#if !$hasListedModels}
-    <EmptyState message="No models configured. Add models to your configuration to start chatting." />
+    <EmptyState message="Модели не настроены. Добавьте модели в конфигурацию, чтобы начать общение." />
   {:else}
     <!-- Messages area. The conversation is one centered column, the same
          width as the composer below it, so lines stay readable on a wide
@@ -663,7 +663,7 @@
     >
       {#if messages.length === 0}
         {#if !conversation.loading}
-          <EmptyState full message="Start a conversation by typing a message below." />
+          <EmptyState full message="Начните диалог — напишите сообщение ниже." />
         {/if}
       {:else}
         <div class="mx-auto w-full max-w-3xl py-2">
@@ -703,7 +703,7 @@
       <ChatComposer
         bind:ref={inputRef}
         bind:value={userInput}
-        placeholder="Type a message..."
+        placeholder="Введите сообщение..."
         onkeydown={handleKeyDown}
         onpaste={handleImagePaste}
         disabled={isStreaming || conversation.loading || !$selectedModelStore}
@@ -719,7 +719,7 @@
                 <div class="relative">
                   <img
                     src={imageUrl}
-                    alt="Attached image {idx + 1}"
+                    alt="Прикреплённое изображение {idx + 1}"
                     class="size-16 rounded-lg object-cover"
                   />
                   <Button
@@ -727,7 +727,7 @@
                     size="icon-xs"
                     class="absolute -top-1.5 -right-1.5 rounded-full shadow-sm"
                     onclick={() => removeImage(idx)}
-                    title="Remove image"
+                    title="Удалить изображение"
                   >
                     <X class="size-3" />
                   </Button>
@@ -748,8 +748,8 @@
             class="text-muted-foreground shrink-0 rounded-full"
             onclick={() => fileInput?.click()}
             disabled={isStreaming || conversation.loading || !$selectedModelStore}
-            title="Attach image or paste it into the message box"
-            aria-label="Attach image"
+            title="Прикрепить изображение или вставить его в поле сообщения"
+            aria-label="Прикрепить изображение"
           >
             <Paperclip />
           </Button>

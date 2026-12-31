@@ -26,8 +26,8 @@
 <button
   type="button"
   onclick={copy}
-  title={copied ? "Copied!" : `Copy ${value}`}
-  aria-label={copied ? `Copied ${value}` : `Copy ${value}`}
+  title={copied ? "Скопировано!" : `Копировать ${value}`}
+  aria-label={copied ? `Скопировано ${value}` : `Копировать ${value}`}
   class={cn(
     "group/copy hover:bg-muted inline-flex max-w-full cursor-pointer items-center gap-1 rounded px-1 text-left break-all",
     className,

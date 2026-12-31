@@ -198,9 +198,9 @@ describe("UI session lifetime", () => {
     const reload = vi.fn();
     vi.stubGlobal("window", { location: { pathname: "/prefix/ui/", reload } });
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    await expect(signOut()).resolves.toBe("Could not reach llama-swap to sign out.");
+    await expect(signOut()).resolves.toBe("Не удалось подключиться к llama-swap для выхода.");
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 403 }));
-    await expect(signOut()).resolves.toBe("Sign-out failed (HTTP 403).");
+    await expect(signOut()).resolves.toBe("Не удалось выйти (HTTP 403).");
     expect(reload).not.toHaveBeenCalled();
   });
 
@@ -345,7 +345,7 @@ describe("UI session lifetime", () => {
       const first = signOut();
       expect(signOut()).toBe(first); // a second press joins the first
       await vi.advanceTimersByTimeAsync(SESSION_REQUEST_TIMEOUT_MS);
-      await expect(first).resolves.toBe("llama-swap didn't confirm the sign-out. Try again.");
+      await expect(first).resolves.toBe("llama-swap не подтвердил выход. Попробуйте снова.");
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(reload).not.toHaveBeenCalled();
 
@@ -396,7 +396,7 @@ describe("UI session lifetime", () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 })).mockResolvedValue(new Response(null, { status: 204 }));
     const stop = renewOnActivity();
     try {
-      await expect(signOut()).resolves.toBe("Sign-out failed (HTTP 500).");
+      await expect(signOut()).resolves.toBe("Не удалось выйти (HTTP 500).");
       vi.setSystemTime(Date.now() + RENEW_INTERVAL_MS);
       listeners.get("pointerdown")!();
       expect(fetchMock).toHaveBeenCalledTimes(2);

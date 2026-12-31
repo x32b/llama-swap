@@ -80,7 +80,7 @@ export interface ChatOptions {
 function parseDataUrl(url: string): { media_type: string; data: string } {
   const match = /^data:([^;]+);base64,(.*)$/i.exec(url);
   if (!match) {
-    throw new Error("Image is not a base64 data URL");
+    throw new Error("Изображение не является data URL в кодировке base64");
   }
   return { media_type: match[1], data: match[2] };
 }
@@ -231,7 +231,7 @@ export function buildRequest(
 ): { url: string; body: object } {
   const url = "/" + endpoint;
   if (options?.tools?.length && endpoint !== "v1/chat/completions") {
-    throw new Error("Tool calling is only supported on /v1/chat/completions");
+    throw new Error("Вызов инструментов поддерживается только в /v1/chat/completions");
   }
   switch (endpoint) {
     case "v1/messages":
@@ -565,18 +565,18 @@ export async function* streamChatCompletion(
     const errorText = await response.text();
     const rejectedExtension = response.status === 400 && askedForTimings && errorText.includes(PER_TOKEN_TIMINGS_FIELD);
     if (!rejectedExtension) {
-      throw new Error(`Chat API error: ${response.status} - ${errorText}`);
+      throw new Error(`Ошибка Chat API: ${response.status} - ${errorText}`);
     }
     perTokenTimingsWanted = false;
     response = await send(false);
     if (!response.ok) {
-      throw new Error(`Chat API error: ${response.status} - ${await response.text()}`);
+      throw new Error(`Ошибка Chat API: ${response.status} - ${await response.text()}`);
     }
   }
 
   const reader = response.body?.getReader();
   if (!reader) {
-    throw new Error("Response body is not readable");
+    throw new Error("Не удалось прочитать тело ответа");
   }
 
   try {

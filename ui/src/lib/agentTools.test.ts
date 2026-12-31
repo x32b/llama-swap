@@ -105,7 +105,7 @@ describe("transport", () => {
 
   it("throws on a transport failure", async () => {
     stubFetch({ error: "boom" }, 500);
-    await expect(callTool("list_docs", {})).rejects.toThrow(/MCP transport error: 500/);
+    await expect(callTool("list_docs", {})).rejects.toThrow(/Ошибка транспорта MCP: 500/);
   });
 });
 

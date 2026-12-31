@@ -27,7 +27,7 @@
 
   const LOAD_MARKER = "━━━━━";
 
-  const DEFAULT_PROMPT = "Write a few sentences about the history of computing.";
+  const DEFAULT_PROMPT = "Напишите несколько предложений об истории вычислений.";
   const DEFAULT_MAX_TOKENS = 256;
 
   const promptStore = persistentStore<string>("concurrency-prompt", DEFAULT_PROMPT);
@@ -53,9 +53,9 @@
     $playgroundModels.filter((model) => model.playgroundType === "peer")
   );
   let modeSections = $derived([
-    { label: "Selectors", ids: $selectorModels.map((model) => model.id) },
-    { label: "Models", ids: availableModels.map((model) => model.id) },
-    { label: "Peers", ids: peerModels.map((model) => model.id) },
+    { label: "Селекторы", ids: $selectorModels.map((model) => model.id) },
+    { label: "Модели", ids: availableModels.map((model) => model.id) },
+    { label: "Узлы", ids: peerModels.map((model) => model.id) },
   ].filter((section) => section.ids.length > 0));
   let hasModels = $derived(modeSections.length > 0);
   let canRun = $derived(!isRunning && $testListStore.length > 0 && $promptStore.trim() !== "");
@@ -281,7 +281,7 @@
         ...accrued,
         status: "error",
         elapsedMs: now - start,
-        error: aborted ? "aborted" : err instanceof Error ? err.message : String(err),
+        error: aborted ? "прервано" : err instanceof Error ? err.message : String(err),
       };
     } finally {
       window.clearInterval(ticker);
@@ -352,6 +352,27 @@
     return ticks;
   });
 
+  function requestCount(n: number): string {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} запрос`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} запроса`;
+    return `${n} запросов`;
+  }
+
+  function statusLabel(status: Status): string {
+    switch (status) {
+      case "waiting":
+        return "ожидание";
+      case "streaming":
+        return "поток";
+      case "done":
+        return "готово";
+      case "error":
+        return "ошибка";
+    }
+  }
+
   function statusBadgeClass(status: Status): string {
     switch (status) {
       case "waiting":
@@ -383,30 +404,30 @@
     <div class="flex items-center gap-2">
       {#if isRunning}
         <Button variant="destructive" onclick={stop}>
-          <span class="mr-1 inline-block h-3 w-3 bg-current align-middle"></span>Stop
+          <span class="mr-1 inline-block h-3 w-3 bg-current align-middle"></span>Стоп
         </Button>
       {:else}
         <Button
           onclick={run}
           disabled={!canRun}
-          title={$testListStore.length === 0 ? "Add models from the list below" : "Run concurrent requests"}
+          title={$testListStore.length === 0 ? "Добавьте модели из списка ниже" : "Запустить параллельные запросы"}
         >
-          <span class="mr-1 inline-block align-middle" aria-hidden="true">▶</span>Go
+          <span class="mr-1 inline-block align-middle" aria-hidden="true">▶</span>Пуск
         </Button>
       {/if}
       <Button variant="outline" size="sm" onclick={clearAll} disabled={isRunning || $testListStore.length === 0}>
-        Clear ({$testListStore.length})
+        Очистить ({$testListStore.length})
       </Button>
     </div>
 
     <!-- Available models -->
     <div class="flex flex-col min-h-0 flex-1">
       <div class="text-xs font-medium text-muted-foreground mb-1">
-        Models <span class="text-[10px] font-normal">— click to queue (add the same model more than once to test parallel requests)</span>
+        Модели <span class="text-[10px] font-normal">— нажмите, чтобы добавить в очередь (добавьте одну модель несколько раз, чтобы проверить параллельные запросы)</span>
       </div>
       <div class="flex-1 border border-border rounded-md overflow-y-auto min-h-0">
         {#if !hasModels}
-          <div class="p-3 text-sm text-muted-foreground text-center">No models configured.</div>
+          <div class="p-3 text-sm text-muted-foreground text-center">Модели не настроены.</div>
         {:else}
           <div class="divide-y divide-border">
             {#each modeSections as section (section.label)}
@@ -421,7 +442,7 @@
                       class="hover:bg-accent hover:text-foreground flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-sm font-normal transition-colors disabled:pointer-events-none disabled:opacity-50"
                       onclick={() => addModel(id)}
                       disabled={isRunning}
-                      title="Add {id}"
+                      title="Добавить {id}"
                     >
                       <span class="text-primary" aria-hidden="true">+</span>
                       <span class="truncate flex-1">{id}</span>
@@ -438,7 +459,7 @@
     <!-- Settings -->
     <div class="flex flex-col gap-2 border-t border-border pt-3">
       <div class="flex items-center justify-between">
-        <label for="concurrency-prompt" class="text-xs font-medium text-muted-foreground">Prompt</label>
+        <label for="concurrency-prompt" class="text-xs font-medium text-muted-foreground">Промпт</label>
         <Button
           variant="link"
           size="sm"
@@ -446,7 +467,7 @@
           onclick={resetDefaults}
           disabled={isRunning}
         >
-          reset defaults
+          Сбросить
         </Button>
       </div>
       <Textarea
@@ -473,17 +494,17 @@
     {#if $testListStore.length === 0}
       <div class="h-full flex items-center justify-center px-6">
         <div class="max-w-md text-sm text-muted-foreground space-y-4">
-          <h4 class="text-base font-semibold text-foreground pb-0">Load Test</h4>
+          <h4 class="text-base font-semibold text-foreground pb-0">Нагрузочный тест</h4>
           <p>
-            Fire several streaming chat completions at llama-swap at the same time to see how it handles parallel
-            loading and concurrent inference. Each request streams into its own panel with a live timer and status.
+            Отправьте несколько потоковых запросов к llama-swap одновременно, чтобы увидеть, как он справляется
+            с параллельной загрузкой и одновременным выводом. Каждый запрос передаётся в свою панель с таймером и статусом.
           </p>
           <ol class="list-decimal list-inside space-y-1">
-            <li>Click models on the left to queue them — repeat a model to hit it with parallel requests.</li>
-            <li>Tweak the prompt and <code>max_tokens</code> if you want.</li>
-            <li>Press <span class="font-semibold text-foreground">Go</span> to launch them concurrently.</li>
+            <li>Нажимайте на модели слева, чтобы добавить их в очередь — повторный выбор той же модели создаст параллельные запросы.</li>
+            <li>При желании измените промпт и <code>max_tokens</code>.</li>
+            <li>Нажмите <span class="font-semibold text-foreground">Пуск</span>, чтобы запустить их одновременно.</li>
           </ol>
-          <p class="text-xs">Tip: drag a result card's header to reorder, or hit × to drop it.</p>
+          <p class="text-xs">Совет: перетаскивайте заголовок карточки результата, чтобы изменить порядок, или нажмите ×, чтобы удалить её.</p>
         </div>
       </div>
     {:else}
@@ -503,19 +524,19 @@
             >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
-            <span>Timeline</span>
+            <span>Хронология</span>
             {#if !$timelineCollapsedStore}
               <span class="flex items-center gap-3 text-[10px] text-muted-foreground font-normal ml-3" aria-hidden="true">
-                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-white/10 border border-gray-300 dark:border-white/10"></span>waiting</span>
-                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-slate-400 dark:bg-slate-500"></span>loading</span>
-                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-purple-500"></span>reasoning</span>
-                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400 dark:bg-amber-500"></span>streaming</span>
-                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-green-500"></span>done</span>
-                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-red-500"></span>error</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-white/10 border border-gray-300 dark:border-white/10"></span>ожидание</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-slate-400 dark:bg-slate-500"></span>загрузка</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-purple-500"></span>рассуждение</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400 dark:bg-amber-500"></span>поток</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-green-500"></span>готово</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-red-500"></span>ошибка</span>
               </span>
             {/if}
             <span class="ml-auto tabular-nums text-muted-foreground">
-              max {formatElapsed(timelineMaxMs)} · {$testListStore.length} request{$testListStore.length === 1 ? "" : "s"}
+              макс. {formatElapsed(timelineMaxMs)} · {requestCount($testListStore.length)}
             </span>
           </button>
           {#if !$timelineCollapsedStore}
@@ -560,28 +581,28 @@
                         <div
                           class="absolute top-0.5 bottom-0.5 rounded-l-sm transition-all {waitingBarClass(run)}"
                           style="left: 0; width: {waitingPct}%;"
-                          title="waiting {formatElapsed(run.waitingMs)}"
+                          title="ожидание {formatElapsed(run.waitingMs)}"
                         ></div>
                       {/if}
                       {#if run && run.loadingMs > 0}
                         <div
                           class="absolute top-0.5 bottom-0.5 transition-all {loadingBarClass(run)} {run.waitingMs === 0 ? 'rounded-l-sm' : ''}"
                           style="left: {waitingPct}%; width: {loadingPct}%;"
-                          title="loading {formatElapsed(run.loadingMs)}"
+                          title="загрузка {formatElapsed(run.loadingMs)}"
                         ></div>
                       {/if}
                       {#if run && run.reasoningMs > 0}
                         <div
                           class="absolute top-0.5 bottom-0.5 transition-all {reasoningBarClass(run)} {run.waitingMs === 0 && run.loadingMs === 0 ? 'rounded-l-sm' : ''}"
                           style="left: {waitingPct + loadingPct}%; width: {reasoningPct}%;"
-                          title="reasoning {formatElapsed(run.reasoningMs)}"
+                          title="рассуждение {formatElapsed(run.reasoningMs)}"
                         ></div>
                       {/if}
                       {#if run && run.contentMs > 0}
                         <div
                           class="absolute top-0.5 bottom-0.5 transition-all {contentBarClass(run)} {run.waitingMs === 0 && run.loadingMs === 0 && run.reasoningMs === 0 ? 'rounded-l-sm' : ''} {run.status === 'done' || run.status === 'error' ? 'rounded-r-sm' : ''}"
                           style="left: {waitingPct + loadingPct + reasoningPct}%; width: {contentPct}%;"
-                          title="content {formatElapsed(run.contentMs)}"
+                          title="поток {formatElapsed(run.contentMs)}"
                         ></div>
                       {/if}
                     </div>
@@ -612,11 +633,11 @@
               draggable={!isRunning}
               role="button"
               tabindex="-1"
-              aria-label="Drag to reorder {entry.model}"
+              aria-label="Перетащите, чтобы изменить порядок: {entry.model}"
               ondragstart={(e) => onDragStart(i, e)}
               ondragend={onDragEnd}
               class:cursor-grab={!isRunning}
-              title={isRunning ? "" : "Drag to reorder"}
+              title={isRunning ? "" : "Перетащите, чтобы изменить порядок"}
             >
               <span class="text-muted-foreground select-none" aria-hidden="true">⋮⋮</span>
               <span class="text-muted-foreground tabular-nums text-xs w-5 text-right">{i + 1}.</span>
@@ -624,14 +645,14 @@
               <span class="text-xs tabular-nums text-muted-foreground">
                 {run ? formatElapsed(run.elapsedMs) : "—"}
               </span>
-              <span class="status text-[10px] {statusBadgeClass(status)}">{status}</span>
+              <span class="status text-[10px] {statusBadgeClass(status)}">{statusLabel(status)}</span>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 class="h-5 w-5 text-muted-foreground hover:text-red-500"
                 onclick={() => removeEntry(entry.id)}
                 disabled={isRunning}
-                aria-label="Remove"
+                aria-label="Удалить"
                 tabindex={-1}
               >
                 <X class="size-3" />
@@ -648,7 +669,7 @@
                 <div class="whitespace-pre-wrap {run.reasoningContent ? 'mt-2' : ''}">{run.content}</div>
               {/if}
               {#if run?.status === "error" && run?.error}
-                <div class="text-red-500 mt-2">[error] {run.error}</div>
+                <div class="text-red-500 mt-2">[ошибка] {run.error}</div>
               {/if}
             </div>
           </div>

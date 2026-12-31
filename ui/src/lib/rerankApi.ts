@@ -25,6 +25,6 @@ export async function rerank(
     body: JSON.stringify({ model, query, documents }),
     signal,
   });
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  if (!response.ok) throw new Error(`Ошибка API переранжирования: ${response.status} ${response.statusText}`);
   return response.json();
 }

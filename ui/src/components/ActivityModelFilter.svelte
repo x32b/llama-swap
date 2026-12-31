@@ -43,9 +43,9 @@
 <Popover.Root onOpenChange={(open) => { if (!open) query = ""; }}>
   <Popover.Trigger>
     {#snippet child({ props })}
-      <Button {...props} variant="outline" size="sm" aria-label="Filter activity by model">
+      <Button {...props} variant="outline" size="sm" aria-label="Фильтр активности по модели">
         <ListFilter />
-        {selected.length ? `${selected.length} selected` : "All models"}
+        {selected.length ? `Выбрано: ${selected.length}` : "Все модели"}
         <ChevronDown class="opacity-60" />
       </Button>
     {/snippet}
@@ -55,19 +55,19 @@
     <Popover.Content
       align="end"
       sideOffset={6}
-      aria-label="Model filters"
+      aria-label="Фильтры моделей"
       class="border-border bg-popover text-popover-foreground z-50 flex w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-lg border shadow-md"
       style="max-height: min(24rem, var(--bits-floating-available-height, 24rem))"
     >
       <div class="border-border space-y-2 border-b p-2.5">
         <div class="relative">
           <Search class="text-muted-foreground pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2" />
-          <Input type="search" bind:value={query} class="h-8 pl-8" placeholder="Search models…" aria-label="Search models" autocomplete="off" spellcheck={false} />
+          <Input type="search" bind:value={query} class="h-8 pl-8" placeholder="Поиск моделей…" aria-label="Поиск моделей" autocomplete="off" spellcheck={false} />
         </div>
         <div class="text-muted-foreground flex items-center justify-between pl-0.5 text-xs">
-          <span>{selected.length ? `${selected.length} selected` : "All models"}</span>
+          <span>{selected.length ? `Выбрано: ${selected.length}` : "Все модели"}</span>
           <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" disabled={!selected.length} onclick={() => onChange([])}>
-            Clear selection
+            Очистить выбор
           </Button>
         </div>
       </div>
@@ -98,7 +98,7 @@
         {/each}
         {#if !matches.length}
           <p class="text-muted-foreground px-1.5 py-2 text-sm" role="status">
-            {query.trim() ? "No models match your search." : "No models found."}
+            {query.trim() ? "Нет моделей, соответствующих поиску." : "Модели не найдены."}
           </p>
         {/if}
       </div>

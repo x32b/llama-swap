@@ -51,6 +51,14 @@
   );
   let toolCallCount = $derived(items.filter((item) => item.kind === "tool").length);
 
+  function plural(n: number, one: string, few: string, many: string): string {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+    return many;
+  }
+
   function toggleReasoning(idx: number) {
     const next = new Set(expandedReasoning);
     if (next.has(idx)) next.delete(idx);
@@ -71,16 +79,16 @@
     {:else}
       <ChevronRight class="size-4 shrink-0" />
     {/if}
-    <span class="font-medium">Work</span>
+    <span class="font-medium">Работа</span>
     <span class="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
       {#if hasReasoningTokens}
-        {approximateReasoningTokens ? "~" : ""}{reasoningTokens.toLocaleString()} reasoning tokens
+        {approximateReasoningTokens ? "~" : ""}{reasoningTokens.toLocaleString()} {plural(reasoningTokens, "токен рассуждений", "токена рассуждений", "токенов рассуждений")}
       {:else}
-        reasoning tokens unavailable
+        токены рассуждений недоступны
       {/if}
       ·
       {formatDuration(totalDurationMs, { precision: 1, subSecondMs: true })} ·
-      {toolCallCount} {toolCallCount === 1 ? "tool call" : "tool calls"}
+      {toolCallCount} {plural(toolCallCount, "вызов инструмента", "вызова инструментов", "вызовов инструментов")}
       {#if isWorking}
         <LoaderCircle class="size-3.5 shrink-0 animate-spin" />
       {/if}
@@ -104,12 +112,12 @@
                 <ChevronRight class="size-4 shrink-0" />
               {/if}
               <Brain class="size-4" />
-              <span class="font-medium">Reasoning</span>
+              <span class="font-medium">Рассуждение</span>
               {#if item.durationMs && !item.running}
                 <span class="text-muted-foreground">({formatDuration(item.durationMs, { precision: 1, subSecondMs: true })})</span>
               {/if}
               {#if item.running}
-                <span class="text-muted-foreground ml-auto">reasoning...</span>
+                <span class="text-muted-foreground ml-auto">рассуждение...</span>
               {/if}
             </button>
             {#if expandedReasoning.has(idx)}

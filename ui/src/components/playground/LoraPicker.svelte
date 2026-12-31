@@ -34,8 +34,8 @@
     items={visible.map(lora => ({ value: lora.path, label: lora.name }))}
   >
     <Combobox.Input
-      aria-label="Add a LoRA"
-      placeholder="Add a LoRA..."
+      aria-label="Добавить LoRA"
+      placeholder="Добавить LoRA..."
       autocomplete="off"
       spellcheck={false}
       clearOnDeselect
@@ -45,13 +45,13 @@
         open = true;
       }}
     />
-    <Combobox.Trigger aria-label="Show LoRAs" />
+    <Combobox.Trigger aria-label="Показать LoRA" />
     <Combobox.Content>
       {#each visible as lora (lora.path)}
         <Combobox.Item value={lora.path} label={lora.name} />
       {:else}
         <div class="px-3 py-3 text-sm text-muted-foreground" role="status">
-          {loras.length ? "No matching LoRAs" : "All LoRAs added"}
+          {loras.length ? "Подходящих LoRA не найдено" : "Все LoRA добавлены"}
         </div>
       {/each}
     </Combobox.Content>

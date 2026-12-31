@@ -16,5 +16,5 @@ export function peerConfigYaml(address: string, models: string[]): string {
   // client identity, so nobody's private key ends up in a shared snippet.
   // An ephemeral identity only works when this server's tailcat.allow is
   // "*"; otherwise the caller needs a stable key listed in tailcat.allow.
-  return `peers:\n  friend:\n    proxy: tailcat://${address}\n    # required unless this server's tailcat.allow is "*"; add the key's printpub output to it\n    # generate with: tailcat genkey --client --key=/path/to/client.private.json\n    # tailcatKey: /path/to/client.private.json\n    models:\n${modelLines}\n`;
+  return `peers:\n  friend:\n    proxy: tailcat://${address}\n    # обязателен, если tailcat.allow этого сервера не "*"; добавьте в него вывод printpub для этого ключа\n    # создайте командой: tailcat genkey --client --key=/path/to/client.private.json\n    # tailcatKey: /path/to/client.private.json\n    models:\n${modelLines}\n`;
 }

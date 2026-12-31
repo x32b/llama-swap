@@ -222,7 +222,7 @@ describe("runAgent", () => {
 
     const toolEnd = events.find((e) => e.type === "tool_end") as any;
     expect(toolEnd.ok).toBe(false);
-    expect(toolEnd.message.content).toContain("not valid JSON");
+    expect(toolEnd.message.content).toContain("не являются корректным JSON");
     expect(toolEnd.message.content).toContain("{not json");
     expect(events.at(-1)).toEqual({ type: "done", reason: "stop" });
   });
@@ -263,7 +263,7 @@ describe("runAgent", () => {
 
     const toolEnd = events.find((e) => e.type === "tool_end") as any;
     expect(toolEnd.ok).toBe(false);
-    expect(toolEnd.message.content).toBe("Error: boom");
+    expect(toolEnd.message.content).toBe("Ошибка: boom");
     expect(events.at(-1)).toEqual({ type: "done", reason: "stop" });
   });
 

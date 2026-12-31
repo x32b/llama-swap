@@ -81,7 +81,7 @@ describe("videoApi", () => {
     fetchMock.mockImplementation((_path, init) => new Promise((_resolve, reject) => {
       init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason));
     }));
-    const done = expect(deleteVideo("video_1")).rejects.toThrow("did not confirm");
+    const done = expect(deleteVideo("video_1")).rejects.toThrow("не подтвердил");
     await vi.advanceTimersByTimeAsync(GENERATION_DELETE_TIMEOUT_MS);
     await done;
   });

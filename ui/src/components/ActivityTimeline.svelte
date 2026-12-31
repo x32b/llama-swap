@@ -81,14 +81,14 @@
   const inspected = $derived(active !== null && active < starts.length ? active : null);
 
   function readout(value: number | null) {
-    return value === null ? "No data" : (format ?? number.format)(value);
+    return value === null ? "Нет данных" : (format ?? number.format)(value);
   }
 
   const trendX = (index: number) => 1000 * (Math.max(0, index) + 0.5) / starts.length;
   const trendY = (value: number | null | undefined) => 100 - 100 * (value ?? 0) / max;
 
   const percent = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-  const overlayReadout = (value: number | null | undefined) => value == null ? "No data" : `${percent.format(value)}%`;
+  const overlayReadout = (value: number | null | undefined) => value == null ? "Нет данных" : `${percent.format(value)}%`;
   const overlayPath = $derived.by(() => {
     if (!overlay) return "";
     // Empty buckets have no rate, so the line bridges them rather than breaking into dots.
@@ -134,7 +134,7 @@
         >
           <span class={line ? "h-0.5 w-3 rounded-full" : "size-2 rounded-[2px]"} class:opacity-40={!shown} style:background={item.color}></span>
           <span class:line-through={!shown}>{item.label}</span>
-          {#if item === overlay}<span class="sr-only">(right axis)</span>{/if}
+          {#if item === overlay}<span class="sr-only">(правая ось)</span>{/if}
         </button>
       {:else}
         <span class="inline-flex items-center gap-1.5 whitespace-nowrap">

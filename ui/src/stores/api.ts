@@ -64,9 +64,9 @@ export const helpAgentEnabled = derived(uiConfig, ($uiConfig) => !$uiConfig.help
 export const performanceEnabled = writable<boolean>(false);
 export const tailcatStatus = writable<TailcatStatus>({ enabled: false, address: "", models: [] });
 export const versionInfo = writable<VersionInfo>({
-  build_date: "unknown",
-  commit: "unknown",
-  version: "unknown",
+  build_date: "неизвестно",
+  commit: "неизвестно",
+  version: "неизвестно",
 });
 
 let closeAPIEvents: (() => void) | undefined;
@@ -205,7 +205,7 @@ export async function fetchProfiles(): Promise<ProfileState> {
   const revision = profileRevision;
   const response = await apiFetch("/api/profiles");
   if (!response.ok) {
-    throw new Error(`Failed to list profiles: ${response.status}`);
+    throw new Error(`Не удалось получить список профилей: ${response.status}`);
   }
   const state = await response.json() as ProfileState;
   profiles.set(state.profiles);
@@ -215,7 +215,7 @@ export async function fetchProfiles(): Promise<ProfileState> {
 
 export async function setActiveProfile(name: string | null): Promise<void> {
   if (get(pendingProfileSwitch) !== undefined) {
-    throw new Error("A profile switch is already in progress");
+    throw new Error("Переключение профиля уже выполняется");
   }
   pendingProfileSwitch.set(name);
   try {
@@ -226,7 +226,7 @@ export async function setActiveProfile(name: string | null): Promise<void> {
       body: JSON.stringify({ name }),
     });
     if (!response.ok) {
-      throw new Error(`Failed to switch profile: ${response.status}`);
+      throw new Error(`Не удалось переключить профиль: ${response.status}`);
     }
     const state = await response.json() as Pick<ProfileState, "active">;
     if (profileRevision === revision) activeProfile.set(state.active);
@@ -241,7 +241,7 @@ connectionState.subscribe(async (status) => {
     try {
       const response = await apiFetch("/api/version");
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(`Ошибка HTTP! статус: ${response.status}`);
       }
       const data: VersionInfo = await response.json();
       versionInfo.set(data);
@@ -279,7 +279,7 @@ async function loadPlaygroundModels(request: number): Promise<Model[]> {
   try {
     const response = await apiFetch("/v1/models");
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(`Ошибка HTTP! статус: ${response.status}`);
     }
     const responseData = await response.json() as { data?: ModelListRecord[] };
     const records = responseData.data ?? [];
@@ -377,7 +377,7 @@ export async function getActivity(params: {
 
   const response = await apiFetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to fetch activity: ${response.status}`);
+    throw new Error(`Не удалось загрузить активность: ${response.status}`);
   }
   return await response.json();
 }
@@ -385,7 +385,7 @@ export async function getActivity(params: {
 export async function fetchTailcatStatus(): Promise<TailcatStatus> {
   const response = await apiFetch("/api/tailcat");
   if (!response.ok) {
-    throw new Error(`Failed to fetch Tailcat status: ${response.status}`);
+    throw new Error(`Не удалось получить состояние Tailcat: ${response.status}`);
   }
   const status = await response.json() as TailcatStatus;
   tailcatStatus.set(status);
@@ -395,7 +395,7 @@ export async function fetchTailcatStatus(): Promise<TailcatStatus> {
 export async function fetchPeers(): Promise<PeerStatus[]> {
   const response = await apiFetch("/api/peers");
   if (!response.ok) {
-    throw new Error(`Failed to fetch peers: ${response.status}`);
+    throw new Error(`Не удалось получить список узлов: ${response.status}`);
   }
   return await response.json() as PeerStatus[];
 }
@@ -417,7 +417,7 @@ export async function refreshPeer(peerID: string): Promise<PeerStatus> {
     } catch {
       // not JSON
     }
-    throw new Error(message || `Failed to refresh peer: ${response.status}`);
+    throw new Error(message || `Не удалось обновить узел: ${response.status}`);
   }
   return await response.json() as PeerStatus;
 }
@@ -435,7 +435,7 @@ async function getActivityGraphData<T>(view: "overview" | "diagnostics", window:
   for (const model of models) query.append("model", model);
   const response = await apiFetch(`/api/metrics/${view}?${query}`);
   if (!response.ok) {
-    throw new Error(`Failed to fetch activity ${view}: ${response.status}`);
+    throw new Error(`Не удалось загрузить активность ${view}: ${response.status}`);
   }
   return await response.json();
 }
@@ -446,10 +446,10 @@ export async function unloadAllModels(): Promise<void> {
       method: "POST",
     });
     if (!response.ok) {
-      throw new Error(`Failed to unload models: ${response.status}`);
+      throw new Error(`Не удалось выгрузить модели: ${response.status}`);
     }
   } catch (error) {
-    console.error("Failed to unload models:", error);
+    console.error("Не удалось выгрузить модели:", error);
     throw error;
   }
 }
@@ -463,7 +463,7 @@ export async function setInferencePaused(paused: boolean, modelID?: string): Pro
   const target = modelID === undefined ? "" : `/${modelID.split("/").map(encodeURIComponent).join("/")}`;
   const response = await apiFetch(`/api/models/${action}${target}`, { method: "POST" });
   if (!response.ok) {
-    throw new Error(`Failed to ${paused ? "lock" : "unlock"} ${modelID ?? "inference"}: ${response.status}`);
+    throw new Error(`Не удалось ${paused ? "заблокировать" : "разблокировать"} ${modelID ?? "вывод"}: ${response.status}`);
   }
 }
 
@@ -473,7 +473,7 @@ export async function unloadSingleModel(model: string): Promise<void> {
       method: "POST",
     });
     if (!response.ok) {
-      throw new Error(`Failed to unload model: ${response.status}`);
+      throw new Error(`Не удалось выгрузить модель: ${response.status}`);
     }
   } catch (error) {
     console.error("Failed to unload model", model, error);
@@ -487,7 +487,7 @@ export async function cancelInflightRequest(id: string): Promise<void> {
       method: "POST",
     });
     if (!response.ok) {
-      throw new Error(`Failed to cancel request: ${response.status}`);
+      throw new Error(`Не удалось отменить запрос: ${response.status}`);
     }
   } catch (error) {
     console.error("Failed to cancel inflight request", id, error);
@@ -502,13 +502,13 @@ export async function loadModel(model: string, signal?: AbortSignal): Promise<vo
       signal,
     });
     if (!response.ok) {
-      throw new Error(`Failed to load model: ${response.status}`);
+      throw new Error(`Не удалось загрузить модель: ${response.status}`);
     }
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
       return;
     }
-    console.error("Failed to load model:", error);
+    console.error("Не удалось загрузить модель:", error);
     throw error;
   }
 }
@@ -520,11 +520,11 @@ export async function getCapture(captureId: string): Promise<ReqRespCapture | nu
       return null;
     }
     if (!response.ok) {
-      throw new Error(`Failed to fetch capture: ${response.status}`);
+      throw new Error(`Не удалось получить захват: ${response.status}`);
     }
     return await response.json();
   } catch (error) {
-    console.error("Failed to fetch capture:", error);
+    console.error("Не удалось получить захват:", error);
     return null;
   }
 }
@@ -534,7 +534,7 @@ export async function deleteCapture(captureId: string): Promise<void> {
     method: "DELETE",
   });
   if (!response.ok) {
-    throw new Error(`Failed to delete capture: ${response.status}`);
+    throw new Error(`Не удалось удалить захват: ${response.status}`);
   }
 }
 
@@ -559,7 +559,7 @@ export async function fetchPerformance(after?: number): Promise<PerformanceRespo
     const response = await apiFetch(url);
     // 503 with {"enabled": false} means performance monitoring is off
     if (!response.ok && response.status !== 503) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(`Ошибка HTTP! статус: ${response.status}`);
     }
     return await response.json();
   } catch (error) {
@@ -571,7 +571,7 @@ export async function fetchPerformance(after?: number): Promise<PerformanceRespo
 export async function getHardware(): Promise<HardwareSnapshot> {
   const response = await apiFetch("/api/hardware");
   if (!response.ok) {
-    throw new Error(`Failed to fetch hardware: ${response.status}`);
+    throw new Error(`Не удалось получить данные об оборудовании: ${response.status}`);
   }
   return await response.json() as HardwareSnapshot;
 }

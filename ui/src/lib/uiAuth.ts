@@ -166,14 +166,14 @@ async function endSession(): Promise<string | undefined> {
   } catch {
     signingOut = false;
     return controller.signal.aborted
-      ? "llama-swap didn't confirm the sign-out. Try again."
-      : "Could not reach llama-swap to sign out.";
+      ? "llama-swap не подтвердил выход. Попробуйте снова."
+      : "Не удалось подключиться к llama-swap для выхода.";
   } finally {
     clearTimeout(timer);
   }
   if (!response.ok) {
     signingOut = false;
-    return `Sign-out failed (HTTP ${response.status}).`;
+    return `Не удалось выйти (HTTP ${response.status}).`;
   }
   window.location.reload();
 }

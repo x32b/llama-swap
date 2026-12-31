@@ -185,19 +185,19 @@ const GiB = 1024 ** 3;
 
 /** Formats bytes as GiB with one decimal, or MiB below 1 GiB. */
 export function formatBytes(b: number): string {
-  if (b >= GiB) return `${(b / GiB).toFixed(1)} GiB`;
-  return `${Math.round(b / 1024 ** 2)} MiB`;
+  if (b >= GiB) return `${(b / GiB).toFixed(1)} ГиБ`;
+  return `${Math.round(b / 1024 ** 2)} МиБ`;
 }
 
-/** Formats a used/total pair with one unit, e.g. "18.2 / 24.0 GiB". */
+/** Formats a used/total pair with one unit, e.g. "18.2 / 24.0 ГиБ". */
 export function formatUsedTotal(used: number, total: number): string {
-  if (total >= GiB) return `${(used / GiB).toFixed(1)} / ${(total / GiB).toFixed(0)} GiB`;
-  return `${Math.round(used / 1024 ** 2)} / ${Math.round(total / 1024 ** 2)} MiB`;
+  if (total >= GiB) return `${(used / GiB).toFixed(1)} / ${(total / GiB).toFixed(0)} ГиБ`;
+  return `${Math.round(used / 1024 ** 2)} / ${Math.round(total / 1024 ** 2)} МиБ`;
 }
 
 /** Formats a byte rate with SI units, e.g. "1.2 MB/s". */
 export function formatRate(bps: number): string {
-  const units = ["B/s", "kB/s", "MB/s", "GB/s"];
+  const units = ["Б/с", "кБ/с", "МБ/с", "ГБ/с"];
   let v = bps;
   let u = 0;
   while (v >= 1000 && u < units.length - 1) {

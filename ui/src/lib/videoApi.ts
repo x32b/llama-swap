@@ -10,7 +10,7 @@ export const GENERATION_DELETE_TIMEOUT_MS = 30_000;
 /** The job no longer exists, usually because its model was stopped. */
 export class GenerationJobNotFoundError extends Error {
   constructor() {
-    super("The generation job no longer exists. Its model may have stopped.");
+    super("Задача генерации больше не существует. Возможно, её модель была остановлена.");
     this.name = "GenerationJobNotFoundError";
   }
 }
@@ -23,7 +23,7 @@ export async function generationRequest(path: string, init: RequestInit, aboutJo
   });
   if (response.ok) return response;
   if (aboutJob && (response.status === 404 || response.status === 410)) throw new GenerationJobNotFoundError();
-  throw new Error(`Generation API error: ${response.status} - ${await response.text()}`);
+  throw new Error(`Ошибка API генерации: ${response.status} - ${await response.text()}`);
 }
 
 const jobPath = (id: string) => `/v1/videos/${encodeURIComponent(id)}`;
@@ -49,7 +49,7 @@ export function deleteVideo(id: string): Promise<void> {
 export async function withDeleteTimeout(remove: (signal: AbortSignal) => Promise<void>): Promise<void> {
   const deadline = new AbortController();
   const timer = setTimeout(
-    () => deadline.abort(new Error("The server did not confirm that the job was discarded.")),
+    () => deadline.abort(new Error("Сервер не подтвердил удаление задачи.")),
     GENERATION_DELETE_TIMEOUT_MS
   );
   try {
@@ -100,7 +100,7 @@ export async function pollGenerationJob<T extends GenerationJob>(
       onUpdate(job);
       if (job.status === "completed") return job;
       if (job.status !== "queued" && job.status !== "in_progress") {
-        throw new Error(job.error?.message || `Generation ended as ${job.status}`);
+        throw new Error(job.error?.message || `Генерация завершилась со статусом ${job.status}`);
       }
     }
     await sleep(GENERATION_POLL_MS, signal);

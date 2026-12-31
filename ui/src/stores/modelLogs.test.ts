@@ -59,7 +59,7 @@ describe("streamModelLog", () => {
     apiFetch.mockResolvedValueOnce(new Response(null, { status: 502 })).mockResolvedValueOnce(stream(["back\n"], true));
     const seen: string[] = [];
     const unsubscribe = streamModelLog("m1").subscribe((v) => seen.push(v));
-    await vi.waitFor(() => expect(seen.at(-1)).toBe("Failed to load logs (HTTP 502)\n"));
+    await vi.waitFor(() => expect(seen.at(-1)).toBe("Не удалось загрузить логи (HTTP 502)\n"));
     await vi.advanceTimersByTimeAsync(RECONNECT_DELAY_MS);
     await vi.waitFor(() => expect(seen.at(-1)).toBe("back\n"));
     unsubscribe();
@@ -69,7 +69,7 @@ describe("streamModelLog", () => {
     apiFetch.mockResolvedValue(new Response(null, { status: 400 }));
     const seen: string[] = [];
     const unsubscribe = streamModelLog("peer/m1").subscribe((v) => seen.push(v));
-    await vi.waitFor(() => expect(seen.at(-1)).toBe("Failed to load logs (HTTP 400)\n"));
+    await vi.waitFor(() => expect(seen.at(-1)).toBe("Не удалось загрузить логи (HTTP 400)\n"));
     await vi.advanceTimersByTimeAsync(60_000);
     expect(apiFetch).toHaveBeenCalledTimes(1);
     unsubscribe();
@@ -95,7 +95,7 @@ describe("streamModelLog", () => {
     apiFetch.mockResolvedValueOnce(new Response(null, { status: 401 })).mockResolvedValueOnce(stream(["signed in\n"], true));
     const seen: string[] = [];
     const unsubscribe = streamModelLog("m1").subscribe((v) => seen.push(v));
-    await vi.waitFor(() => expect(seen.at(-1)).toBe("Failed to load logs (HTTP 401)\n"));
+    await vi.waitFor(() => expect(seen.at(-1)).toBe("Не удалось загрузить логи (HTTP 401)\n"));
     await vi.advanceTimersByTimeAsync(RECONNECT_DELAY_MS * 3);
     expect(apiFetch).toHaveBeenCalledTimes(1);
 

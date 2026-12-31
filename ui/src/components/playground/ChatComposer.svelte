@@ -91,7 +91,7 @@
       size="icon-lg"
       class="text-muted-foreground hidden shrink-0 rounded-full sm:inline-flex"
       onclick={() => (isExpanded = true)}
-      title="Expand to edit"
+      title="Развернуть для редактирования"
       {disabled}
     >
       <Maximize2 />
@@ -102,8 +102,8 @@
         size="icon-lg"
         class="shrink-0 rounded-full"
         onclick={onstop}
-        title="Stop generating"
-        aria-label="Stop generating"
+        title="Остановить генерацию"
+        aria-label="Остановить генерацию"
       >
         <Square class="size-3.5 fill-current" />
       </Button>
@@ -113,8 +113,8 @@
         class="shrink-0 rounded-full"
         onclick={onsend}
         disabled={disabled || !canSend}
-        title="Send message"
-        aria-label="Send message"
+        title="Отправить сообщение"
+        aria-label="Отправить сообщение"
       >
         <ArrowUp class="size-5" />
       </Button>

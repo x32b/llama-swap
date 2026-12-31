@@ -25,8 +25,8 @@
   class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-7 shrink-0 items-center justify-center rounded-md disabled:opacity-50"
   onclick={toggle}
   disabled={pending}
-  title={locked ? "Unlock inference for this model" : "Lock inference for this model"}
-  aria-label={locked ? `Unlock model ${model.id}` : `Lock model ${model.id}`}
+  title={locked ? "Разблокировать генерацию для этой модели" : "Заблокировать генерацию для этой модели"}
+  aria-label={locked ? `Разблокировать модель ${model.id}` : `Заблокировать модель ${model.id}`}
 >
   {#if pending}
     <Loader2 class="size-4 animate-spin" />

@@ -44,7 +44,7 @@ function dot(a: number[], b: number[]): number {
  */
 export function themeProjection(vector: number[], themes: number[][]) {
   if (themes.some((theme) => theme.length !== vector.length)) {
-    throw new Error("The themes were embedded with a different number of dimensions");
+    throw new Error("Темы были обработаны с другим числом измерений");
   }
   const units = themes.map(normalize);
   const average = vector.map((_, i) => units.reduce((sum, unit) => sum + unit[i], 0) / units.length);

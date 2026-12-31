@@ -17,7 +17,7 @@
     match?: ModelMatcher;
   }
 
-  let { value = $bindable(), placeholder = "Select a model...", disabled = false, match }: Props = $props();
+  let { value = $bindable(), placeholder = "Выберите модель...", disabled = false, match }: Props = $props();
 
   let open = $state(false);
   // What has been typed into the search box. Cleared whenever the list opens,
@@ -123,7 +123,7 @@
         bind:ref={inputRef}
         placeholder={hint}
         {disabled}
-        aria-label="Model"
+        aria-label="Модель"
         autocomplete="off"
         spellcheck={false}
         onfocus={openList}
@@ -131,10 +131,10 @@
         onkeydown={handleKeyDown}
         oninput={handleInput}
       />
-      <Combobox.Trigger {disabled} aria-label="Show models" />
-      <Combobox.Content>
+      <Combobox.Trigger {disabled} aria-label="Показать модели" />
+      <Combobox.Content class="max-h-[60vh]">
         {#if visible.length === 0}
-          <div class="text-muted-foreground px-3 py-3 text-sm">No models match &quot;{query}&quot;</div>
+          <div class="text-muted-foreground px-3 py-3 text-sm">Модели по запросу &quot;{query}&quot; не найдены</div>
         {/if}
         {#each sections as section, i (section.group + i)}
           {#if i > 0}
@@ -151,7 +151,7 @@
                   {/if}
                   <span class="truncate">{option.value}</span>
                   {#if option.aliasOf && !nested}
-                    <span class="text-muted-foreground shrink-0 pl-0.5 text-xs">alias of {option.aliasOf}</span>
+                    <span class="text-muted-foreground shrink-0 pl-0.5 text-xs">псевдоним {option.aliasOf}</span>
                   {:else if option.name}
                     <span class="text-muted-foreground shrink-0 truncate pl-0.5 text-xs">{option.name}</span>
                   {/if}

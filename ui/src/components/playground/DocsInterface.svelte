@@ -317,7 +317,7 @@
   }
 
   function appendError(message: string) {
-    patchLast({ content: lastText() + `\n\n**Error:** ${message}`, interrupted: "error" });
+    patchLast({ content: lastText() + `\n\n**Ошибка:** ${message}`, interrupted: "error" });
   }
 
   function handleTurnError(error: unknown) {
@@ -329,7 +329,7 @@
       patchLast({ interrupted: "cancelled" });
       return;
     }
-    appendError(error instanceof Error ? error.message : "An error occurred");
+    appendError(error instanceof Error ? error.message : "Произошла ошибка");
   }
 
   /** The conversation to send, with the Docs Agent's prompt prepended. */
@@ -448,8 +448,8 @@
 
         case "max_iterations":
           agentNotice =
-            `Stopped after ${event.n} tool ${event.n === 1 ? "round" : "rounds"}. ` +
-            `Send another message to continue.`;
+            `Остановлено после ${event.n} ${event.n === 1 ? "цикла" : "циклов"} вызовов инструментов. ` +
+            `Отправьте ещё сообщение, чтобы продолжить.`;
           break;
 
         case "error":
@@ -498,23 +498,23 @@
       <HistoryMenu {history} disabled={isStreaming} onSelect={selectHistory} onCleared={conversation.detach} />
       <ModelSelector
         bind:value={$selectedModelStore}
-        placeholder="Select a tool-capable model..."
+        placeholder="Выберите модель с поддержкой инструментов..."
         disabled={isStreaming}
         match={{ capabilities: ["function_calling"] }}
       />
-      <Button variant="outline" class="shrink-0" onclick={newChat} disabled={messages.length === 0 && !isStreaming} title="New chat">
+      <Button variant="outline" class="shrink-0" onclick={newChat} disabled={messages.length === 0 && !isStreaming} title="Новый чат">
         <SquarePen />
-        <span class="hidden sm:inline">New Chat</span>
+        <span class="hidden sm:inline">Новый чат</span>
       </Button>
     </div>
   </div>
 
   {#if !$hasListedModels}
-    <EmptyState message="No models configured. Add models to your configuration to start chatting." />
+    <EmptyState message="Модели не настроены. Добавьте модели в конфигурацию, чтобы начать общение." />
   {:else if toolsLoaded && toolDefs.length === 0}
     <EmptyState
       full
-      message="This server has no documentation indexed, so the docs tools are unavailable."
+      message="На этом сервере не проиндексирована документация, поэтому инструменты работы с документами недоступны."
     />
   {:else}
     <!-- Messages area -->
@@ -528,9 +528,9 @@
       {:else if messages.length === 0}
         <EmptyState full>
           <div class="w-full max-w-xl px-4 text-center">
-            <p class="text-foreground text-sm font-medium">Ask llama-swap about llama-swap</p>
+            <p class="text-foreground text-sm font-medium">Спросите llama-swap о llama-swap</p>
             <p class="mt-1 text-sm">
-              Choose a topic below or ask a question to get started.
+              Выберите тему ниже или задайте вопрос, чтобы начать.
             </p>
             <div class="mt-4 flex flex-col gap-2">
               {#each suggestions as suggestion (suggestion.number)}
@@ -556,11 +556,11 @@
                 onclick={refreshSuggestions}
               >
                 <RefreshCw />
-                Refresh topics
+                Обновить темы
               </Button>
             </div>
             {#if !$selectedModelStore}
-              <p class="mt-3 text-xs">Select a model to get started.</p>
+              <p class="mt-3 text-xs">Выберите модель, чтобы начать.</p>
             {/if}
           </div>
         </EmptyState>
@@ -610,12 +610,12 @@
         <div class="mb-2 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
           <TriangleAlert class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div class="min-w-0 flex-1">
-            The model described a tool call instead of making one. Recent llama-server
-            builds enable <code class="font-mono">--jinja</code> by default, but older ones
-            need it added explicitly. See the
-            <span class="font-mono">guides/model-runtime/writing-cmd</span> guide — ask about it here.
+            Модель описала вызов инструмента вместо того, чтобы выполнить его. В новых сборках
+            llama-server <code class="font-mono">--jinja</code> включён по умолчанию, но в старых
+            его нужно добавить вручную. См. руководство
+            <span class="font-mono">guides/model-runtime/writing-cmd</span> — спросите о нём здесь.
           </div>
-          <Button variant="ghost" size="icon-sm" onclick={() => (showJinjaHint = false)} title="Dismiss">
+          <Button variant="ghost" size="icon-sm" onclick={() => (showJinjaHint = false)} title="Закрыть">
             <X class="size-3" />
           </Button>
         </div>
@@ -624,7 +624,7 @@
       <ChatComposer
         bind:ref={inputRef}
         bind:value={userInput}
-        placeholder="Ask about llama-swap..."
+        placeholder="Спросите о llama-swap..."
         onkeydown={handleKeyDown}
         disabled={isStreaming || conversation.loading || !$selectedModelStore}
         streaming={isStreaming}

@@ -20,17 +20,17 @@
   const loadingStore = iface.busy;
   const error = iface.error;
 
-  const defaultQuery = "How do LLM's work?";
+  const defaultQuery = "Как работают LLM?";
   const defaultDocs = [
-    "Large language models (LLMs) use transformer architectures to predict the next token in a sequence based on massive amounts of text data.",
-    "LLMs are trained on diverse internet text, learning statistical patterns of language that allow them to generate coherent responses.",
-    "During training, LLMs minimize a loss function that measures the difference between predicted and actual tokens across billions of examples.",
-    "Attention mechanisms in transformers enable LLMs to weigh the importance of different words when generating output.",
-    "Fine\u2011tuning allows a pre\u2011trained LLM to adapt to a specific downstream task with a smaller dataset.",
-    "Neural networks consist of layers of interconnected neurons that adjust their weights during back\u2011propagation.",
-    "The history of the Roman Empire spanned over a thousand years.",
-    "Soccer is the most popular sport in many countries around the world.",
-    "Quantum computing uses qubits to perform calculations that are intractable for classical computers.",
+    "Большие языковые модели (LLM) используют архитектуры Transformer, чтобы предсказывать следующий токен в последовательности на основе огромных объёмов текстовых данных.",
+    "LLM обучаются на разнообразных текстах из интернета, выучивая статистические закономерности языка, которые позволяют им генерировать связные ответы.",
+    "В процессе обучения LLM минимизируют функцию потерь, измеряющую разницу между предсказанными и фактическими токенами на миллиардах примеров.",
+    "Механизмы внимания в трансформерах позволяют LLM оценивать важность разных слов при генерации ответа.",
+    "Донастройка позволяет предварительно обученной LLM адаптироваться к конкретной задаче на меньшем наборе данных.",
+    "Нейронные сети состоят из слоёв связанных нейронов, которые изменяют свои веса в процессе обратного распространения.",
+    "История Римской империи охватывает более тысячи лет.",
+    "Футбол — самый популярный вид спорта во многих странах мира.",
+    "Квантовые вычисления используют кубиты для расчётов, которые недоступны классическим компьютерам.",
   ];
 
   let query = $state(defaultQuery);
@@ -107,11 +107,11 @@
     try {
       const parsed = JSON.parse(jsonText) as unknown;
       if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-        throw new Error("Expected a JSON object");
+        throw new Error("Ожидался объект JSON");
       }
       const obj = parsed as Record<string, unknown>;
-      if (typeof obj.query !== "string") throw new Error('"query" must be a string');
-      if (!Array.isArray(obj.documents)) throw new Error('"documents" must be an array');
+      if (typeof obj.query !== "string") throw new Error('"query" должен быть строкой');
+      if (!Array.isArray(obj.documents)) throw new Error('"documents" должен быть массивом');
       query = obj.query;
       const newRows: RerankRow[] = (obj.documents as unknown[]).map((d) => ({
         doc: typeof d === "string" ? d : String(d),
@@ -124,7 +124,7 @@
       jsonError = null;
       editorMode = "table";
     } catch (err) {
-      jsonError = err instanceof Error ? err.message : "Invalid JSON";
+      jsonError = err instanceof Error ? err.message : "Некорректный JSON";
     }
   }
 
@@ -156,7 +156,7 @@
         query = submitQuery;
         editorMode = "table";
       } catch {
-        $error = "Invalid JSON — fix before submitting";
+        $error = "Некорректный JSON — исправьте перед отправкой";
         return;
       }
       nonEmptyEntries = rows
@@ -254,7 +254,7 @@
   <div class="shrink-0 flex flex-wrap gap-2 mb-4">
     <ModelSelector
       bind:value={$selectedModelStore}
-      placeholder="Select a rerank model..."
+      placeholder="Выберите модель для переранжирования..."
       disabled={isLoading}
       match={{ capabilities: ["reranker"] }}
     />
@@ -262,7 +262,7 @@
       <Input
         type="text"
         class="min-w-0 flex-1 basis-48"
-        placeholder="Query..."
+        placeholder="Запрос..."
         bind:value={query}
         disabled={isLoading}
         onkeydown={handleKeyDown}
@@ -276,13 +276,13 @@
       onValueChange={(v) => v && (v === "table" ? switchToTable() : switchToJson())}
       class="shrink-0"
     >
-      <ToggleGroup.Item value="table" disabled={isLoading}>Table</ToggleGroup.Item>
+      <ToggleGroup.Item value="table" disabled={isLoading}>Таблица</ToggleGroup.Item>
       <ToggleGroup.Item value="json" disabled={isLoading}>JSON</ToggleGroup.Item>
     </ToggleGroup.Root>
   </div>
 
   {#if !$hasListedModels}
-    <EmptyState message="No models configured. Add models to your configuration to use reranking." />
+    <EmptyState message="Модели не настроены. Добавьте модели в конфигурацию для переранжирования." />
   {:else if editorMode === "json"}
     <!-- JSON editor -->
     <div class="mb-4 flex min-h-0 flex-1 flex-col">
@@ -290,7 +290,7 @@
         class="w-full flex-1 resize-none font-mono text-sm"
         bind:value={jsonText}
         disabled={isLoading}
-        placeholder={'{\n  "query": "your search query",\n  "documents": [\n    "document one",\n    "document two"\n  ]\n}'}
+        placeholder={'{\n  "query": "ваш поисковый запрос",\n  "documents": [\n    "документ один",\n    "документ два"\n  ]\n}'}
         spellcheck={false}
       />
       {#if jsonError}
@@ -308,12 +308,12 @@
         </colgroup>
         <thead class="bg-card sticky top-0 border-b">
           <tr>
-            <th class="text-muted-foreground px-3 py-2 text-left text-sm font-medium">Document</th>
+            <th class="text-muted-foreground px-3 py-2 text-left text-sm font-medium">Документ</th>
             <th
               class="text-muted-foreground hover:text-foreground cursor-pointer select-none px-3 py-2 text-right text-sm font-medium transition-colors"
               onclick={cycleSortOrder}
             >
-              Score{sortIndicator()}
+              Оценка{sortIndicator()}
             </th>
             <th class="px-2 py-2"></th>
           </tr>
@@ -325,7 +325,7 @@
                 <Input
                   type="text"
                   class="border-0 focus-visible:ring-1 h-7 px-1 py-0.5 bg-transparent"
-                  placeholder={i === rows.length - 1 ? "Add document..." : "Document text..."}
+                  placeholder={i === rows.length - 1 ? "Добавить документ..." : "Текст документа..."}
                   value={row.doc}
                   oninput={(e) => updateDoc(i, (e.target as HTMLInputElement).value)}
                   disabled={isLoading}
@@ -347,7 +347,7 @@
                   onclick={() => deleteRow(i)}
                   disabled={rows.length <= 1}
                   tabindex={-1}
-                  aria-label="Remove row"
+                  aria-label="Удалить строку"
                 >
                   ×
                 </Button>
@@ -363,16 +363,16 @@
   {#if $hasListedModels}
     <div class="flex shrink-0 flex-wrap items-center gap-2">
       {#if isLoading}
-        <Button variant="destructive" onclick={cancel}>Cancel</Button>
+        <Button variant="destructive" onclick={cancel}>Отмена</Button>
       {:else}
-        <Button onclick={submit} disabled={!canSubmit}>Rerank</Button>
-        <Button variant="outline" onclick={clear} disabled={isCleared}>Clear</Button>
+        <Button onclick={submit} disabled={!canSubmit}>Переранжировать</Button>
+        <Button variant="outline" onclick={clear} disabled={isCleared}>Очистить</Button>
       {/if}
 
       {#if $error}
         <span class="text-destructive ml-2 text-sm">{$error}</span>
       {:else if usage}
-        <span class="text-muted-foreground ml-2 text-sm">{usage.total_tokens} tokens</span>
+        <span class="text-muted-foreground ml-2 text-sm">{usage.total_tokens} токенов</span>
       {/if}
     </div>
   {/if}

@@ -6,24 +6,24 @@ export type PhaseKind = "prompt" | "reasoning" | "response" | "generation";
 export type PhaseMetric = "tokens" | "time" | "speed" | "perToken";
 
 export const PHASE_LABEL: Record<PhaseKind, string> = {
-  prompt: "Prompt",
-  reasoning: "Reasoning",
-  response: "Response",
-  generation: "Generation",
+  prompt: "Запрос",
+  reasoning: "Рассуждение",
+  response: "Ответ",
+  generation: "Генерация",
 };
 
 /** One-line description of a phase, for its row label. */
 export const PHASE_TOOLTIP: Record<PhaseKind, string> = {
-  prompt: "Prompt processing: reading everything sent to the model for this turn before it can generate.",
-  reasoning: "Reasoning: what the model produced before starting its response.",
-  response: "Response: the visible reply, after any reasoning.",
-  generation: "Generation: everything the model produced for this turn, reasoning and response together.",
+  prompt: "Обработка запроса: модель считывает всё отправленное ей в этом шаге, прежде чем начать генерировать.",
+  reasoning: "Рассуждение: что модель вывела до начала ответа.",
+  response: "Ответ: видимый ответ после рассуждений.",
+  generation: "Генерация: всё, что модель создала в этом шаге, — рассуждение и ответ вместе.",
 };
 
 const SPLIT_NOTE =
-  " ~ Estimated: the backend reports one total for the whole generation; it is split between reasoning and response by streamed chunks, and the boundary is the first response token.";
-const CHUNK_NOTE = " ~ Estimated from streamed chunks until the backend reports the count.";
-const BROWSER_NOTE = " ~ Measured in the browser, not by the backend.";
+  " ~ Приблизительно: бэкенд сообщает одну общую цифру за всю генерацию; она распределяется между рассуждением и ответом по потоковым фрагментам, граница — первый токен ответа.";
+const CHUNK_NOTE = " ~ Оценка по потоковым фрагментам, пока бэкенд не сообщит точное количество.";
+const BROWSER_NOTE = " ~ Измерено в браузере, а не бэкендом.";
 
 /** Tooltip for one value of a phase, explaining what it measures and how. */
 export function phaseValueTooltip(kind: PhaseKind, metric: PhaseMetric, phase: PhaseStats): string {
@@ -32,50 +32,50 @@ export function phaseValueTooltip(kind: PhaseKind, metric: PhaseMetric, phase: P
     case "tokens":
       switch (kind) {
         case "prompt":
-          return "Prompt tokens: everything sent to the model for this turn (system prompt, history and message), including tokens reused from the cache.";
+          return "Токены запроса: всё, что отправлено модели в этом шаге (системный промпт, история и сообщение), включая токены, взятые из кэша.";
         case "reasoning":
-          return "Reasoning tokens: produced before the response." + (phase.approxTokens ? SPLIT_NOTE : "");
+          return "Токены рассуждения: созданы до ответа." + (phase.approxTokens ? SPLIT_NOTE : "");
         case "response":
-          return "Response tokens: the visible reply." + (phase.approxTokens ? SPLIT_NOTE : "");
+          return "Токены ответа: видимый ответ." + (phase.approxTokens ? SPLIT_NOTE : "");
         case "generation":
-          return "Generated tokens: reasoning and response together." + (phase.approxTokens ? CHUNK_NOTE : "");
+          return "Сгенерированные токены: рассуждение и ответ вместе." + (phase.approxTokens ? CHUNK_NOTE : "");
       }
       break;
     case "time":
       switch (kind) {
         case "prompt":
           return phase.approxTimings
-            ? "Time to first token, measured in the browser: covers queueing, model loading and prompt processing."
-            : "Prefill time: how long the backend took to process the prompt tokens that were not already cached.";
+            ? "Время до первого токена, измеренное в браузере: включает очередь, загрузку модели и обработку запроса."
+            : "Время предварительной обработки: сколько времени бэкенд потратил на токены запроса, которых ещё не было в кэше.";
         case "reasoning":
-          return "Reasoning time: from the first reasoning token to the first response token." + (phase.approxTimings ? BROWSER_NOTE : "");
+          return "Время рассуждения: от первого токена рассуждения до первого токена ответа." + (phase.approxTimings ? BROWSER_NOTE : "");
         case "response":
-          return "Response time: from the first response token to the last one." + (phase.approxTimings ? BROWSER_NOTE : "");
+          return "Время ответа: от первого до последнего токена ответа." + (phase.approxTimings ? BROWSER_NOTE : "");
         case "generation":
           return phase.approxTimings
-            ? "Generation time: from the first to the last streamed token, measured in the browser."
-            : "Generation time: how long the backend spent producing tokens, reasoning and response together.";
+            ? "Время генерации: от первого до последнего потокового токена, измерено в браузере."
+            : "Время генерации: сколько времени бэкенд потратил на вывод токенов, рассуждение и ответ вместе.";
       }
       break;
     case "speed":
       switch (kind) {
         case "prompt":
           return (
-            "Prefill speed: prompt tokens processed per second, counting only the tokens not served from the cache." +
-            (phase.approxTimings ? " ~ Based on the browser-measured time to first token." : "")
+            "Скорость предварительной обработки: токены запроса в секунду, только токены, не взятые из кэша." +
+            (phase.approxTimings ? " ~ На основе измеренного в браузере времени до первого токена." : "")
           );
         case "reasoning":
-          return "Reasoning speed: reasoning tokens generated per second." + (approxSpeed ? " ~ Derived from estimated values." : "");
+          return "Скорость рассуждения: токены рассуждения в секунду." + (approxSpeed ? " ~ Рассчитано по приблизительным значениям." : "");
         case "response":
-          return "Response speed: reply tokens generated per second." + (approxSpeed ? " ~ Derived from estimated values." : "");
+          return "Скорость ответа: токены ответа в секунду." + (approxSpeed ? " ~ Рассчитано по приблизительным значениям." : "");
         case "generation":
-          return "Generation speed: tokens generated per second over the whole turn." + (approxSpeed ? " ~ Derived from estimated values." : "");
+          return "Скорость генерации: токены в секунду за весь шаг." + (approxSpeed ? " ~ Рассчитано по приблизительным значениям." : "");
       }
       break;
     case "perToken":
       return kind === "prompt"
-        ? "Average time to process one prompt token that was not served from the cache."
-        : "Average time to generate one token: the inverse of the speed.";
+        ? "Среднее время обработки одного токена запроса, не взятого из кэша."
+        : "Среднее время создания одного токена: величина, обратная скорости.";
   }
   return "";
 }
@@ -83,18 +83,18 @@ export function phaseValueTooltip(kind: PhaseKind, metric: PhaseMetric, phase: P
 /** Tooltips for the details under the stats table. */
 export const DETAIL_TOOLTIP = {
   cached:
-    "Prompt tokens served from the backend's KV cache, so they cost no prefill time. The share of the whole prompt is in brackets.",
+    "Токены запроса, взятые из KV-кэша бэкенда, поэтому их предварительная обработка не занимает времени. Доля от всего запроса указана в скобках.",
   draft:
-    "Speculative decoding / MTP: tokens proposed by the draft, how many the main model accepted, and the acceptance rate. Higher means the draft is paying off.",
+    "Спекулятивное декодирование / MTP: токены, предложенные черновой моделью, сколько из них приняла основная модель и доля принятия. Чем выше, тем эффективнее черновая модель.",
   firstToken:
-    "Time from sending the request to the first streamed token, measured in the browser. Includes queueing, model loading and prompt processing.",
-  wall: "Time from sending the request to the last streamed token, measured in the browser.",
+    "Время от отправки запроса до первого потокового токена, измеренное в браузере. Включает очередь, загрузку модели и обработку запроса.",
+  wall: "Время от отправки запроса до последнего потокового токена, измеренное в браузере.",
   context:
-    "How much of the model's context window this turn occupied: prompt plus generated tokens, against the model's context length.",
-  stop: "Why generation stopped: the model reached the end of its turn, hit the max_tokens limit, called a tool, or you cancelled it.",
-  waiting: "Waiting for the first token: the request has been sent and the model has not produced anything yet.",
-  columnTokens: "Token counts. A ~ marks an estimate; hover a value for how it was obtained.",
-  columnTime: "Time spent in each phase.",
-  columnSpeed: "Tokens per second in each phase.",
-  columnPerToken: "Average time per token in each phase.",
+    "Какую часть контекстного окна модели занял этот шаг: запрос плюс сгенерированные токены относительно длины контекста модели.",
+  stop: "Причина остановки генерации: модель завершила свой ответ, достигла лимита max_tokens, вызвала инструмент или вы её отменили.",
+  waiting: "Ожидание первого токена: запрос отправлен, но модель пока ничего не вывела.",
+  columnTokens: "Количество токенов. Знак ~ означает оценку; наведите на значение, чтобы узнать, как оно получено.",
+  columnTime: "Время, затраченное на каждую фазу.",
+  columnSpeed: "Токенов в секунду в каждой фазе.",
+  columnPerToken: "Среднее время на токен в каждой фазе.",
 } as const;

@@ -242,28 +242,28 @@ export function summaryMarkdown(summary: ActivitySummary): string {
       : "-";
 
   const rows: [string, string][] = [
-    ["Range", range],
-    ["Duration", formatDuration(summary.durationMs)],
-    ["Cached", summary.cacheTokens.toLocaleString()],
+    ["Диапазон", range],
+    ["Длительность", formatDuration(summary.durationMs)],
+    ["Кэшировано", summary.cacheTokens.toLocaleString()],
     [
-      "Prompt",
+      "Запрос",
       `${summary.inputTokens.toLocaleString()} (${formatSpeed(summary.promptPerSecond)})`,
     ],
     [
-      "Generated",
+      "Сгенерировано",
       `${summary.outputTokens.toLocaleString()} (${formatSpeed(summary.tokensPerSecond)})`,
     ],
-    ["Drafted", drafted],
-    ["Accepted/Round", accPerRound],
-    ["Drafted/Round", draftedPerRound],
-    ["Prefill time", prefillTotal],
-    ["Decode time", decodeTotal],
-    ["Queue", queueTotal],
-    ["KV restore", restoreTotal],
+    ["Черновик", drafted],
+    ["Принято/раунд", accPerRound],
+    ["Черновик/раунд", draftedPerRound],
+    ["Время обработки", prefillTotal],
+    ["Время генерации", decodeTotal],
+    ["Очередь", queueTotal],
+    ["Восстановление KV", restoreTotal],
   ];
 
   return [
-    "| Summary | |",
+    "| Сводка | |",
     "| --- | --- |",
     ...rows.map(([label, value]) => `| ${label} | ${escapeCell(value)} |`),
   ].join("\n");
@@ -308,7 +308,7 @@ export function buildActivityMarkdown(
   generatedAt: Date = new Date()
 ): string {
   const attribution =
-    "Exported from [llama-swap](https://github.com/mostlygeek/llama-swap) at " +
+    "Экспортировано из [llama-swap](https://github.com/mostlygeek/llama-swap) в " +
     formatAbsoluteTime(generatedAt.toISOString());
 
   return [summaryMarkdown(summarizeActivity(rows)), toMarkdownTable(rows, columns), attribution]

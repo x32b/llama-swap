@@ -113,7 +113,7 @@ describe("sd-server video API", () => {
         const signal = init!.signal!;
         signal.addEventListener("abort", () => reject(signal.reason));
       }));
-      const done = expect(cancelSdcppJob("j")).rejects.toThrow("did not confirm");
+      const done = expect(cancelSdcppJob("j")).rejects.toThrow("не подтвердил");
       await vi.advanceTimersByTimeAsync(29_999);
       expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(false);
       await vi.advanceTimersByTimeAsync(1);

@@ -33,7 +33,7 @@ describe("appendImageFiles", () => {
     const readImage = vi.fn();
     const replaceImages = vi.fn();
 
-    await expect(appendImageFiles([svg], () => [], replaceImages, readImage)).resolves.toMatch(/Invalid file type/);
+    await expect(appendImageFiles([svg], () => [], replaceImages, readImage)).resolves.toMatch(/Недопустимый тип файла/);
     expect(readImage).not.toHaveBeenCalled();
     expect(replaceImages).not.toHaveBeenCalled();
   });
@@ -43,7 +43,7 @@ describe("appendImageFiles", () => {
     const readImage = vi.fn();
     const replaceImages = vi.fn();
 
-    await expect(appendImageFiles([large], () => [], replaceImages, readImage)).resolves.toMatch(/Maximum size: 20MB/);
+    await expect(appendImageFiles([large], () => [], replaceImages, readImage)).resolves.toMatch(/Максимальный размер: 20 МБ/);
     expect(readImage).not.toHaveBeenCalled();
     expect(replaceImages).not.toHaveBeenCalled();
   });
@@ -63,7 +63,7 @@ describe("appendImageFiles", () => {
 
     await expect(second).resolves.toBeNull();
     slow.resolve("slow.png");
-    await expect(first).resolves.toMatch(/Maximum 5 images/);
+    await expect(first).resolves.toMatch(/Максимум 5 изображений/);
     expect(images).toEqual(["existing-1", "existing-2", "existing-3", "fast-1.png", "fast-2.png"]);
   });
 });

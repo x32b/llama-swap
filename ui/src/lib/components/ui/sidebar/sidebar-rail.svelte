@@ -81,11 +81,11 @@
 	bind:this={ref}
 	data-sidebar="rail"
 	data-slot="sidebar-rail"
-	aria-label="Resize or toggle sidebar"
+	aria-label="Изменить размер или скрыть/показать боковую панель"
 	tabindex={-1}
 	onpointerdown={handlePointerDown}
 	onclick={handleClick}
-	title="Drag to resize, click to toggle"
+	title="Перетащите, чтобы изменить размер; нажмите, чтобы скрыть/показать"
 	class={cn(
 		"hover:after:bg-sidebar-border group-data-[resizing=true]:after:bg-sidebar-border absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 touch-none transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] sm:flex",
 		"cursor-col-resize",

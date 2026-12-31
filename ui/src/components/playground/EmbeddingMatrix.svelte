@@ -51,7 +51,7 @@
     selected = index;
     const row = Math.floor(index / columns) + 1;
     const column = index % columns + 1;
-    announcement = `Row ${row}, column ${column}, index ${index}, value ${vector[index]}`;
+    announcement = `Строка ${row}, столбец ${column}, индекс ${index}, значение ${vector[index]}`;
   }
 
   function focusCell(event: FocusEvent) {
@@ -89,7 +89,7 @@
     style:height="{rows * cellSize}px"
     role="application"
     tabindex={vector.length ? 0 : -1}
-    aria-label="Embedding values as a {columns} by {rows} matrix"
+    aria-label="Значения эмбеддинга в виде матрицы {columns}×{rows}"
     aria-describedby={helpId}
     onfocus={focusCell}
     onblur={blurCell}
@@ -126,10 +126,10 @@
     {/if}
   </div>
 </div>
-<p id={helpId} class="sr-only">Use the arrow keys to inspect matrix cells.</p>
+<p id={helpId} class="sr-only">Используйте стрелки для просмотра ячеек матрицы.</p>
 <p class="sr-only" role="status">{announcement}</p>
 <div class="text-muted-foreground mt-2 flex items-center justify-center gap-1.5 text-xs">
-    negative
+    отрицательные
       <span class="bg-muted h-2 w-16 rounded-sm" style:background-image="linear-gradient(to right, rgb(42 120 214), rgb(42 120 214 / 0) 50%, rgb(227 73 72 / 0) 50%, rgb(227 73 72))"></span>
-    positive
+    положительные
 </div>

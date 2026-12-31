@@ -50,10 +50,10 @@
   let hasDraft = $derived((stats.draftTokens ?? 0) > 0);
   let draftText = $derived.by(() => {
     if (!hasDraft) return "";
-    let text = `${stats.draftTokens!.toLocaleString()} proposed`;
+    let text = `${stats.draftTokens!.toLocaleString()} предложено`;
     if (stats.draftAccepted !== undefined) {
       const rate = ((stats.draftAccepted / stats.draftTokens!) * 100).toFixed(0);
-      text += `, ${stats.draftAccepted.toLocaleString()} accepted (${rate}%)`;
+      text += `, ${stats.draftAccepted.toLocaleString()} принято (${rate}%)`;
     }
     return text;
   });
@@ -83,13 +83,13 @@
       case undefined:
         return undefined;
       case "stop":
-        return "end of turn";
+        return "конец ответа";
       case "length":
-        return "max_tokens reached";
+        return "достигнуто max_tokens";
       case "tool_calls":
-        return "tool call";
+        return "вызов инструмента";
       case "cancelled":
-        return "cancelled by you";
+        return "отменено вами";
       default:
         return stats.finishReason;
     }
@@ -101,10 +101,10 @@
     <thead>
       <tr class="text-right">
         <th class="text-left font-normal"></th>
-        <th class="font-medium" title={DETAIL_TOOLTIP.columnTokens}>tokens</th>
-        <th class="font-medium" title={DETAIL_TOOLTIP.columnTime}>time</th>
-        <th class="font-medium" title={DETAIL_TOOLTIP.columnSpeed}>speed</th>
-        <th class="font-medium" title={DETAIL_TOOLTIP.columnPerToken}>per token</th>
+        <th class="font-medium" title={DETAIL_TOOLTIP.columnTokens}>токены</th>
+        <th class="font-medium" title={DETAIL_TOOLTIP.columnTime}>время</th>
+        <th class="font-medium" title={DETAIL_TOOLTIP.columnSpeed}>скорость</th>
+        <th class="font-medium" title={DETAIL_TOOLTIP.columnPerToken}>на токен</th>
       </tr>
     </thead>
     <tbody>
@@ -114,7 +114,7 @@
           <td title={phaseValueTooltip(row.kind, "tokens", row.phase)}>
             {tokens(row.phase.tokens, row.phase.approxTokens)}
             {#if row.processed !== undefined}
-              <span class="opacity-70" title="Prompt tokens that were not in the cache and had to be processed.">({row.processed.toLocaleString()} new)</span>
+              <span class="opacity-70" title="Токены запроса, которых не было в кэше и которые пришлось обработать.">({row.processed.toLocaleString()} новых)</span>
             {/if}
           </td>
           <td title={phaseValueTooltip(row.kind, "time", row.phase)}>{time(row.phase.ms)}</td>
@@ -126,29 +126,29 @@
   </table>
   <dl class="mt-1 flex flex-wrap justify-end gap-x-4 gap-y-0.5 pr-1">
     {#if stats.cachedTokens && stats.prompt.tokens}
-      <div title={DETAIL_TOOLTIP.cached}><dt class="inline font-medium">Cache</dt> <dd class="inline">{stats.cachedTokens.toLocaleString()} tokens reused ({pct(stats.cachedTokens, stats.prompt.tokens)})</dd></div>
+      <div title={DETAIL_TOOLTIP.cached}><dt class="inline font-medium">Кэш</dt> <dd class="inline">{stats.cachedTokens.toLocaleString()} токенов из кэша ({pct(stats.cachedTokens, stats.prompt.tokens)})</dd></div>
     {/if}
     {#if hasDraft}
       <div title={DETAIL_TOOLTIP.draft}>
-        <dt class="inline font-medium">Draft</dt>
+        <dt class="inline font-medium">Черновик</dt>
         <dd class="inline">{draftText}</dd>
       </div>
     {/if}
     {#if stats.firstTokenMs !== undefined}
-      <div title={DETAIL_TOOLTIP.firstToken}><dt class="inline font-medium">First token</dt> <dd class="inline">{time(stats.firstTokenMs)}</dd></div>
+      <div title={DETAIL_TOOLTIP.firstToken}><dt class="inline font-medium">Первый токен</dt> <dd class="inline">{time(stats.firstTokenMs)}</dd></div>
     {/if}
     {#if stats.wallMs !== undefined}
-      <div title={DETAIL_TOOLTIP.wall}><dt class="inline font-medium">Wall</dt> <dd class="inline">{time(stats.wallMs)}</dd></div>
+      <div title={DETAIL_TOOLTIP.wall}><dt class="inline font-medium">Реальное время</dt> <dd class="inline">{time(stats.wallMs)}</dd></div>
     {/if}
     {#if toolCallCount > 0}
-      <div title="Tool calls made while producing this response.">
-        <dt class="inline font-medium">Tool calls</dt>
+      <div title="Вызовы инструментов при создании этого ответа.">
+        <dt class="inline font-medium">Вызовы инструментов</dt>
         <dd class="inline">{toolCallCount}</dd>
       </div>
     {/if}
     {#if contextUsed !== undefined}
       <div title={DETAIL_TOOLTIP.context}>
-        <dt class="inline font-medium">Context</dt>
+        <dt class="inline font-medium">Контекст</dt>
         <dd class="inline">
           {#if contextLength}
             {contextUsed.toLocaleString()} / {contextLength.toLocaleString()} ({pct(contextUsed, contextLength)})
@@ -159,10 +159,10 @@
       </div>
     {/if}
     {#if stopReason}
-      <div title={DETAIL_TOOLTIP.stop}><dt class="inline font-medium">Stop</dt> <dd class="inline">{stopReason}</dd></div>
+      <div title={DETAIL_TOOLTIP.stop}><dt class="inline font-medium">Останов</dt> <dd class="inline">{stopReason}</dd></div>
     {/if}
   </dl>
   {#if approxAnywhere}
-    <p class="mt-0.5 pr-1 text-right opacity-70" title="Hover any value marked ~ to see how it was estimated.">~ estimated in the browser from the stream</p>
+    <p class="mt-0.5 pr-1 text-right opacity-70" title="Наведите на значение с ~, чтобы узнать, как оно оценено.">~ оценено в браузере по потоку</p>
   {/if}
 </div>

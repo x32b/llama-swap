@@ -12,21 +12,21 @@ describe("inflight helpers", () => {
   });
 
   it("formats byte counts", () => {
-    expect(formatBytes(42)).toBe("42 B");
-    expect(formatBytes(2048)).toBe("2.00 KB");
+    expect(formatBytes(42)).toBe("42 Б");
+    expect(formatBytes(2048)).toBe("2.00 КБ");
   });
 
   it("describes background jobs", () => {
-    expect(jobStatus({ id: "a", state: "queued", progress: 0 })).toBe("queued");
-    expect(jobStatus({ id: "a", state: "running", progress: 45 })).toBe("running 45%");
-    expect(jobStatus({ id: "a", state: "running" })).toBe("running");
-    expect(jobStatus({ id: "a", state: "completed", progress: 100 })).toBe("waiting for download");
+    expect(jobStatus({ id: "a", state: "queued", progress: 0 })).toBe("в очереди");
+    expect(jobStatus({ id: "a", state: "running", progress: 45 })).toBe("выполняется 45%");
+    expect(jobStatus({ id: "a", state: "running" })).toBe("выполняется");
+    expect(jobStatus({ id: "a", state: "completed", progress: 100 })).toBe("ожидание загрузки");
   });
 
   it("labels cancelling by what it does", () => {
-    expect(cancelLabel(undefined)).toBe("Cancel request");
-    expect(cancelLabel({ id: "a", state: "running" })).toBe("Cancel job");
-    expect(cancelLabel({ id: "a", state: "completed" })).toBe("Release model (video may be lost)");
+    expect(cancelLabel(undefined)).toBe("Отменить запрос");
+    expect(cancelLabel({ id: "a", state: "running" })).toBe("Отменить задание");
+    expect(cancelLabel({ id: "a", state: "completed" })).toBe("Освободить модель (видео может быть потеряно)");
   });
 
   it("advances server elapsed time from a client-local receipt time", () => {

@@ -4,15 +4,15 @@ import { persistentStore } from "./persistent";
 export type PlaygroundTab = "chat" | "images" | "videos" | "speech" | "audio" | "realtime" | "rerank" | "embeddings" | "concurrency";
 
 export const playgroundTabs: { id: PlaygroundTab; label: string }[] = [
-  { id: "chat", label: "Chat" },
-  { id: "images", label: "Images" },
-  { id: "videos", label: "Videos" },
-  { id: "speech", label: "Speech" },
-  { id: "audio", label: "Transcription" },
-  { id: "realtime", label: "Realtime" },
-  { id: "rerank", label: "Rerank" },
-  { id: "embeddings", label: "Embeddings" },
-  { id: "concurrency", label: "Load Test" },
+  { id: "chat", label: "Чат" },
+  { id: "images", label: "Изображения" },
+  { id: "videos", label: "Видео" },
+  { id: "speech", label: "Синтез речи" },
+  { id: "audio", label: "Транскрипция" },
+  { id: "realtime", label: "В реальном времени" },
+  { id: "rerank", label: "Переранжирование" },
+  { id: "embeddings", label: "Эмбеддинги" },
+  { id: "concurrency", label: "Нагрузочный тест" },
 ];
 
 export const selectedPlaygroundTab = persistentStore<PlaygroundTab>("playground-selected-tab", "chat");

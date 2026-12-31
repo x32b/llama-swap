@@ -375,13 +375,13 @@ describe("activityCellText", () => {
     expect(activityCellText(row, "drafted")).toBe("50.0% (5/10)");
     expect(activityCellText(row, "draft_acc_per_round")).toBe("1.25");
     expect(activityCellText(row, "draft_per_round")).toBe("2.50");
-    expect(activityCellText(row, "prompt_ms")).toBe("7.00s");
-    expect(activityCellText(row, "decode_ms")).toBe("9.81s");
-    expect(activityCellText(row, "queue_ms")).toBe("18ms");
-    expect(activityCellText(row, "cache_restore_ms")).toBe("55ms");
-    expect(activityCellText(row, "prompt_speed")).toBe("123.46 t/s");
-    expect(activityCellText(row, "gen_speed")).toBe("unknown");
-    expect(activityCellText(row, "duration")).toBe("2.50s");
+    expect(activityCellText(row, "prompt_ms")).toBe("7.00 с");
+    expect(activityCellText(row, "decode_ms")).toBe("9.81 с");
+    expect(activityCellText(row, "queue_ms")).toBe("18 мс");
+    expect(activityCellText(row, "cache_restore_ms")).toBe("55 мс");
+    expect(activityCellText(row, "prompt_speed")).toBe("123.46 токенов/с");
+    expect(activityCellText(row, "gen_speed")).toBe("неизвестно");
+    expect(activityCellText(row, "duration")).toBe("2.50 с");
     expect(activityCellText(row, "meta")).toBe("user=bob; tier=gold");
   });
 
@@ -419,7 +419,7 @@ describe("toMarkdownTable", () => {
     );
 
     expect(markdown).toBe(
-      ["| Duration | ID |", "| --- | --- |", "| 1.00s | 7 |"].join("\n")
+      ["| Duration | ID |", "| --- | --- |", "| 1.00 с | 7 |"].join("\n")
     );
   });
 
@@ -466,20 +466,20 @@ describe("summaryMarkdown", () => {
 
     expect(summaryMarkdown(summary)).toBe(
       [
-        "| Summary | |",
+        "| Сводка | |",
         "| --- | --- |",
-        "| Range | 2026-08-16 09:12:03 → 2026-08-16 09:12:03 |",
-        "| Duration | 41.90s |",
-        `| Cached | ${(12480).toLocaleString()} |`,
-        `| Prompt | ${(18158).toLocaleString()} (412.30 t/s) |`,
-        `| Generated | ${(1904).toLocaleString()} (48.15 t/s) |`,
-        "| Drafted | 61.7% 148/240 |",
-        "| Accepted/Round | 1.23 |",
-        "| Drafted/Round | 2.00 |",
-        "| Prefill time | 7.17s |",
-        "| Decode time | 9.81s |",
-        "| Queue | 1.87s |",
-        "| KV restore | 712ms |",
+        "| Диапазон | 2026-08-16 09:12:03 → 2026-08-16 09:12:03 |",
+        "| Длительность | 41.90 с |",
+        `| Кэшировано | ${(12480).toLocaleString()} |`,
+        `| Запрос | ${(18158).toLocaleString()} (412.30 токенов/с) |`,
+        `| Сгенерировано | ${(1904).toLocaleString()} (48.15 токенов/с) |`,
+        "| Черновик | 61.7% 148/240 |",
+        "| Принято/раунд | 1.23 |",
+        "| Черновик/раунд | 2.00 |",
+        "| Время обработки | 7.17 с |",
+        "| Время генерации | 9.81 с |",
+        "| Очередь | 1.87 с |",
+        "| Восстановление KV | 712 мс |",
       ].join("\n")
     );
   });
@@ -505,10 +505,10 @@ describe("summaryMarkdown", () => {
       }),
     ]);
     const markdown = summaryMarkdown(summary);
-    expect(markdown).toContain("| Prefill time | 0.00s |");
-    expect(markdown).toContain("| Decode time | 0.00s |");
-    expect(markdown).toContain("| Queue | 0ms |");
-    expect(markdown).toContain("| KV restore | 0ms |");
+    expect(markdown).toContain("| Время обработки | 0.00 с |");
+    expect(markdown).toContain("| Время генерации | 0.00 с |");
+    expect(markdown).toContain("| Очередь | 0 мс |");
+    expect(markdown).toContain("| Восстановление KV | 0 мс |");
   });
 
   it("computes per-round ratios over only the rows that reported rounds", () => {
@@ -552,29 +552,29 @@ describe("summaryMarkdown", () => {
     ]);
 
     const markdown = summaryMarkdown(summary);
-    expect(markdown).toContain("| Accepted/Round | 1.50 |");
-    expect(markdown).toContain("| Drafted/Round | 2.50 |");
+    expect(markdown).toContain("| Принято/раунд | 1.50 |");
+    expect(markdown).toContain("| Черновик/раунд | 2.50 |");
     // The overall Drafted acceptance rate still covers every row (18/40).
-    expect(markdown).toContain("| Drafted | 45.0% 18/40 |");
+    expect(markdown).toContain("| Черновик | 45.0% 18/40 |");
   });
 
   it("reports zeros and unknown speeds for an empty page", () => {
     expect(summaryMarkdown(summarizeActivity([]))).toBe(
       [
-        "| Summary | |",
+        "| Сводка | |",
         "| --- | --- |",
-        "| Range | - |",
-        "| Duration | 0.00s |",
-        "| Cached | 0 |",
-        "| Prompt | 0 (unknown) |",
-        "| Generated | 0 (unknown) |",
-        "| Drafted | - |",
-        "| Accepted/Round | - |",
-        "| Drafted/Round | - |",
-        "| Prefill time | - |",
-        "| Decode time | - |",
-        "| Queue | - |",
-        "| KV restore | - |",
+        "| Диапазон | - |",
+        "| Длительность | 0.00 с |",
+        "| Кэшировано | 0 |",
+        "| Запрос | 0 (неизвестно) |",
+        "| Сгенерировано | 0 (неизвестно) |",
+        "| Черновик | - |",
+        "| Принято/раунд | - |",
+        "| Черновик/раунд | - |",
+        "| Время обработки | - |",
+        "| Время генерации | - |",
+        "| Очередь | - |",
+        "| Восстановление KV | - |",
       ].join("\n")
     );
   });
@@ -586,7 +586,7 @@ describe("buildActivityMarkdown", () => {
       { id: "id", label: "ID" },
     ]);
 
-    expect(markdown.startsWith("| Summary | |\n")).toBe(true);
+    expect(markdown.startsWith("| Сводка | |\n")).toBe(true);
     expect(markdown).toContain("\n\n| ID |\n| --- |\n| 7 |");
   });
 
@@ -598,13 +598,13 @@ describe("buildActivityMarkdown", () => {
     );
 
     expect(markdown.endsWith(
-      "\n\nExported from [llama-swap](https://github.com/mostlygeek/llama-swap) at 2026-08-16 09:30:00"
+      "\n\nЭкспортировано из [llama-swap](https://github.com/mostlygeek/llama-swap) в 2026-08-16 09:30:00"
     )).toBe(true);
   });
 
   it("defaults the export timestamp to now", () => {
     expect(buildActivityMarkdown([entry()], [{ id: "id", label: "ID" }])).toContain(
-      `at ${formatAbsoluteTime(new Date().toISOString())}`
+      `в ${formatAbsoluteTime(new Date().toISOString())}`
     );
   });
 
@@ -612,7 +612,7 @@ describe("buildActivityMarkdown", () => {
     const generatedAt = new Date(2026, 7, 16, 9, 30, 0);
     expect(buildActivityMarkdown([entry()], [], generatedAt)).toBe(
       summaryMarkdown(summarizeActivity([entry()])) +
-        "\n\nExported from [llama-swap](https://github.com/mostlygeek/llama-swap) at 2026-08-16 09:30:00"
+        "\n\nЭкспортировано из [llama-swap](https://github.com/mostlygeek/llama-swap) в 2026-08-16 09:30:00"
     );
   });
 });

@@ -74,7 +74,7 @@
     try {
       loaded = { model: target, capabilities: await fetchSdcppCapabilities(target) };
     } catch (err) {
-      failed = { model: target, message: err instanceof Error ? err.message : "Failed to load options" };
+      failed = { model: target, message: err instanceof Error ? err.message : "Не удалось загрузить параметры" };
     } finally {
       if (loadingModel === target) loadingModel = null;
     }
@@ -85,13 +85,18 @@
     settings = value === null || value === undefined || value === "" ? rest : { ...rest, [path]: value };
   }
 
-  const defaultLabel = (path: string) => {
+  function defaultText(path: string): string | undefined {
     const value = sdcppDefault(capabilities, path, image ? "img_gen" : "vid_gen");
-    return value === undefined ? "Default" : `Default (${value})`;
+    return value === "on" ? "вкл" : value === "off" ? "выкл" : value;
+  }
+
+  const defaultLabel = (path: string) => {
+    const value = defaultText(path);
+    return value === undefined ? "По умолчанию" : `По умолчанию (${value})`;
   };
 
   function choices(field: SdcppField): { value: string; label: string }[] {
-    if (field.kind === "toggle") return [{ value: "true", label: "On" }, { value: "false", label: "Off" }];
+    if (field.kind === "toggle") return [{ value: "true", label: "Вкл" }, { value: "false", label: "Выкл" }];
     const names = field.choices?.(capabilities) ?? [];
     const current = settings[field.path];
     // Keeps a saved choice visible before the server's list is loaded.
@@ -116,7 +121,7 @@
       if (started !== revision || session !== modelSession) return;
       files = { ...files, [media.key]: media.multiple ? [...(files[media.key] ?? []), ...added] : added };
     } catch (err) {
-      if (started === revision && session === modelSession) fileError = err instanceof Error ? err.message : "Failed to read file";
+      if (started === revision && session === modelSession) fileError = err instanceof Error ? err.message : "Не удалось прочитать файл";
     } finally {
       if (started === revision) reading--;
     }
@@ -144,8 +149,8 @@
   <summary class="flex cursor-pointer list-none items-center gap-2 py-2 font-medium [&::-webkit-details-marker]:hidden">
     <ChevronRight class="size-4 shrink-0 transition-transform group-open:rotate-90" />
     {title}
-    {#if count > 0}<span class="text-xs font-normal text-muted-foreground">{count} set</span>{/if}
-    {#if unsupported}<span class="text-xs font-normal text-muted-foreground">not supported by this model</span>{/if}
+    {#if count > 0}<span class="text-xs font-normal text-muted-foreground">{count} задано</span>{/if}
+    {#if unsupported}<span class="text-xs font-normal text-muted-foreground">не поддерживается этой моделью</span>{/if}
   </summary>
 {/snippet}
 
@@ -177,14 +182,14 @@
         min={field.min}
         max={field.max}
         step={field.step ?? 1}
-        placeholder={sdcppDefault(capabilities, field.path, image ? "img_gen" : "vid_gen") ?? "Default"}
+        placeholder={defaultText(field.path) ?? "По умолчанию"}
         bind:value={() => settings[field.path] ?? null, (v) => set(field.path, v)}
       />
     {:else}
       <Input
         type="text"
         class="h-8"
-        placeholder={field.kind === "list" ? "1.0, 0.5, 0" : (sdcppDefault(capabilities, field.path, image ? "img_gen" : "vid_gen") ?? "Default")}
+        placeholder={field.kind === "list" ? "1.0, 0.5, 0" : (defaultText(field.path) ?? "По умолчанию")}
         bind:value={() => settings[field.path] ?? "", (v) => set(field.path, v)}
       />
     {/if}
@@ -194,18 +199,18 @@
 <Dialog.Root bind:open>
   <Dialog.Content class="max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-2xl">
     <Dialog.Header>
-      <Dialog.Title>{image ? "Image" : "Video"} Settings</Dialog.Title>
-      <Dialog.Description>Empty fields use the defaults of the server.</Dialog.Description>
+      <Dialog.Title>{image ? "Настройки изображения" : "Настройки видео"}</Dialog.Title>
+      <Dialog.Description>Пустые поля используют значения сервера по умолчанию.</Dialog.Description>
     </Dialog.Header>
 
     <div class="-mx-4 min-h-0 overflow-y-auto px-4">
       {#if !capabilities}
         <div class="mb-2 flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onclick={loadCapabilities} disabled={!model || isLoading}>
-            {isLoading ? "Loading..." : "Load options"}
+            {isLoading ? "Загрузка..." : "Загрузить параметры"}
           </Button>
           <span class="text-xs text-muted-foreground">
-            Lists the server's samplers, formats, LoRAs and defaults{isReady ? "" : ". Starts the model"}.
+            Показывает сэмплеры, форматы, LoRA и значения по умолчанию сервера{isReady ? "" : ". Запускает модель"}.
           </span>
         </div>
         {#if loadError}
@@ -214,11 +219,11 @@
       {/if}
 
       <label class="mb-2 flex flex-col gap-1">
-        <span class="text-xs text-muted-foreground">Negative prompt</span>
+        <span class="text-xs text-muted-foreground">Негативный промпт</span>
         <Textarea
           class="max-h-32 resize-none overflow-y-auto"
           rows={2}
-          placeholder="Elements to avoid..."
+          placeholder="Элементы, которых следует избегать..."
           bind:value={() => String(settings.negative_prompt ?? ""), (v) => set("negative_prompt", v)}
         />
       </label>
@@ -237,13 +242,13 @@
 
           {#if i === 1}
             <details class="group">
-              {@render heading(image ? "Image inputs" : "Images, video and audio", Object.values(files).flat().length, false)}
+              {@render heading(image ? "Входные изображения" : "Изображения, видео и аудио", Object.values(files).flat().length, false)}
               <div class="grid gap-3 pb-3 md:grid-cols-2">
                 {#each (image ? imageMedia : sdcppMedia) as media (media.key)}
                   {@const added = files[media.key] ?? []}
                   <div class="flex min-w-0 flex-col gap-1">
                     <span class="text-xs text-muted-foreground">
-                      {media.label}{features[media.key] === false ? " (not supported by this model)" : ""}
+                      {media.label}{features[media.key] === false ? " (не поддерживается этой моделью)" : ""}
                     </span>
                     {#each added as file, index (index)}
                       <div class="flex items-center gap-2">
@@ -255,7 +260,7 @@
                           variant="ghost"
                           size="icon-sm"
                           onclick={() => removeFile(media.key, index)}
-                          aria-label="Remove {file.name}"
+                          aria-label="Удалить {file.name}"
                         >
                           <X />
                         </Button>
@@ -275,19 +280,19 @@
                   </div>
                 {/each}
                 {#if !image}
-                  {@render control({ path: "vace_strength", label: "VACE strength", kind: "number", min: 0, step: 0.1 })}
+                  {@render control({ path: "vace_strength", label: "Сила VACE", kind: "number", min: 0, step: 0.1 })}
                 {/if}
               </div>
               {#if fileError}<p class="pb-3 text-xs text-red-500" role="alert">{fileError}</p>{/if}
             </details>
 
             <details class="group">
-              {@render heading("LoRAs", loras.length, features.lora === false)}
+              {@render heading("LoRA", loras.length, features.lora === false)}
               <div class="flex flex-col gap-2 pb-3">
                 {#if !capabilities}
-                  <p class="text-xs text-muted-foreground">Load the options to choose from the server's LoRAs.</p>
+                  <p class="text-xs text-muted-foreground">Загрузите параметры, чтобы выбрать LoRA с сервера.</p>
                 {:else if !capabilities.loras?.length}
-                  <p class="text-xs text-muted-foreground">The server has no LoRAs.</p>
+                  <p class="text-xs text-muted-foreground">На сервере нет LoRA.</p>
                 {:else}
                   <LoraPicker
                     loras={capabilities.loras}
@@ -303,7 +308,7 @@
                       type="number"
                       class="h-7 w-20"
                       step="0.1"
-                      aria-label="LoRA strength"
+                      aria-label="Сила LoRA"
                       bind:value={() => lora.multiplier, (v) => updateLora(index, { multiplier: v ?? 0 })}
                     />
                     {#if !image}<label class="flex items-center gap-1 text-xs text-muted-foreground">
@@ -312,13 +317,13 @@
                         checked={lora.is_high_noise}
                         onchange={(e) => updateLora(index, { is_high_noise: e.currentTarget.checked })}
                       />
-                      high-noise
+                      высокий шум
                     </label>{/if}
                     <Button
                       variant="ghost"
                       size="icon-sm"
                       onclick={() => (loras = loras.filter((_, i) => i !== index))}
-                      aria-label="Remove LoRA"
+                      aria-label="Удалить LoRA"
                     >
                       <X />
                     </Button>
@@ -332,8 +337,8 @@
     </div>
 
     <Dialog.Footer class="flex-row justify-end">
-      <Button variant="outline" onclick={reset}>Reset</Button>
-      <Button onclick={() => (open = false)}>Done</Button>
+      <Button variant="outline" onclick={reset}>Сбросить</Button>
+      <Button onclick={() => (open = false)}>Готово</Button>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>

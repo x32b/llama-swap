@@ -22,7 +22,7 @@
 
 <div class="border-border border-t pt-2" style:--model-dot-readout={colors.length > 1 ? "6.5rem" : "3.5rem"}>
   <div class="model-dot-row grid items-center gap-3 pb-1 text-[10px] text-muted-foreground">
-    <span>Model</span>
+    <span>Модель</span>
     <div class="flex justify-between tabular-nums" aria-hidden="true">
       {#each ticks as tick (tick)}<span>{format(tick)}</span>{/each}
     </div>

@@ -97,7 +97,7 @@
     onSortChange,
     title,
     compact = false,
-    emptyMessage = "No activity recorded",
+    emptyMessage = "Нет данных об активности",
     cardClass = "",
     filters,
     onFiltersChange,
@@ -116,30 +116,30 @@
   function buildColumnMeta(withModel: boolean, withSource: boolean): ColMeta[] {
     const cols: ColMeta[] = [
       { id: "id", label: "ID", defaultVisible: true },
-      { id: "time", label: "Time", defaultVisible: true },
+      { id: "time", label: "Время", defaultVisible: true },
     ];
-    if (withSource) cols.push({ id: "src", label: "Source/Caller", defaultVisible: true });
-    if (withModel) cols.push({ id: "model", label: "Model", defaultVisible: true });
+    if (withSource) cols.push({ id: "src", label: "Источник/Вызывающий", defaultVisible: true });
+    if (withModel) cols.push({ id: "model", label: "Модель", defaultVisible: true });
     cols.push(
-      { id: "task", label: "Task", defaultVisible: true },
-      { id: "req_path", label: "Path", defaultVisible: false },
-      { id: "resp_status_code", label: "Status", defaultVisible: true },
+      { id: "task", label: "Задача", defaultVisible: true },
+      { id: "req_path", label: "Путь", defaultVisible: false },
+      { id: "resp_status_code", label: "Статус", defaultVisible: true },
       { id: "resp_content_type", label: "Content-Type", defaultVisible: false },
-      { id: "cached", label: "Cached", defaultVisible: true },
-      { id: "prompt", label: "Prompt", defaultVisible: true },
-      { id: "generated", label: "Generated", defaultVisible: true },
-      { id: "drafted", label: "Drafted", defaultVisible: false },
-      { id: "draft_acc_per_round", label: "Accepted/Round", defaultVisible: false },
-      { id: "draft_per_round", label: "Drafted/Round", defaultVisible: false },
-      { id: "queue_ms", label: "Queue", defaultVisible: false },
-      { id: "cache_restore_ms", label: "KV restore", defaultVisible: false },
-      { id: "prompt_ms", label: "Prefill time", defaultVisible: false },
-      { id: "decode_ms", label: "Decode time", defaultVisible: false },
-      { id: "prompt_speed", label: "Prefill", defaultVisible: true },
-      { id: "gen_speed", label: "Decode", defaultVisible: true },
-      { id: "duration", label: "Duration", defaultVisible: true },
-      { id: "capture", label: "Capture", defaultVisible: true },
-      { id: "meta", label: "Meta", defaultVisible: false }
+      { id: "cached", label: "Кэшировано", defaultVisible: true },
+      { id: "prompt", label: "Промпт", defaultVisible: true },
+      { id: "generated", label: "Сгенерировано", defaultVisible: true },
+      { id: "drafted", label: "Черновые", defaultVisible: false },
+      { id: "draft_acc_per_round", label: "Принято/раунд", defaultVisible: false },
+      { id: "draft_per_round", label: "Черновик/раунд", defaultVisible: false },
+      { id: "queue_ms", label: "Очередь", defaultVisible: false },
+      { id: "cache_restore_ms", label: "Восстановление KV", defaultVisible: false },
+      { id: "prompt_ms", label: "Время обработки", defaultVisible: false },
+      { id: "decode_ms", label: "Время генерации", defaultVisible: false },
+      { id: "prompt_speed", label: "Обработка промпта", defaultVisible: true },
+      { id: "gen_speed", label: "Генерация", defaultVisible: true },
+      { id: "duration", label: "Длительность", defaultVisible: true },
+      { id: "capture", label: "Захват", defaultVisible: true },
+      { id: "meta", label: "Метаданные", defaultVisible: false }
     );
     return cols;
   }
@@ -201,16 +201,16 @@
 
   function buildInflightColumnMeta(withModel: boolean): ColMeta[] {
     const cols: ColMeta[] = [
-      { id: "cancel", label: "Cancel", defaultVisible: true },
-      { id: "elapsed", label: "Elapsed", defaultVisible: true },
+      { id: "cancel", label: "Отмена", defaultVisible: true },
+      { id: "elapsed", label: "Прошло", defaultVisible: true },
     ];
-    if (withModel) cols.push({ id: "model", label: "Model", defaultVisible: true });
+    if (withModel) cols.push({ id: "model", label: "Модель", defaultVisible: true });
     cols.push(
-      { id: "request", label: "Request", defaultVisible: true },
-      { id: "identity", label: "Address", defaultVisible: true },
-      { id: "user_agent", label: "User Agent", defaultVisible: true },
-      { id: "session_id", label: "Session ID", defaultVisible: true },
-      { id: "bytes_received", label: "Bytes Received", defaultVisible: true }
+      { id: "request", label: "Запрос", defaultVisible: true },
+      { id: "identity", label: "Адрес", defaultVisible: true },
+      { id: "user_agent", label: "Агент пользователя", defaultVisible: true },
+      { id: "session_id", label: "ID сессии", defaultVisible: true },
+      { id: "bytes_received", label: "Получено байт", defaultVisible: true }
     );
     return cols;
   }
@@ -366,7 +366,7 @@
   // Meta is free-form and unbounded. Both are temporarily hidden (if currently
   // visible) so the raster omits those columns, then restored afterwards.
   async function captureScreenshot(): Promise<Blob> {
-    if (!tableEl) throw new Error("No table to export");
+    if (!tableEl) throw new Error("Таблица для экспорта не найдена");
     const restore: string[] = [];
     for (const id of ["meta", "capture"]) {
       const column = table.getColumn(id);
@@ -416,7 +416,7 @@
       {
         id: "time",
         accessorKey: "timestamp",
-        header: "Time",
+        header: "Время",
         cell: ({ row }) => formatRelativeTime(row.original.timestamp),
       },
     ];
@@ -425,7 +425,7 @@
       cols.push({
         id: "src",
         accessorKey: "src",
-        header: "Source/Caller",
+        header: "Источник/Вызывающий",
         cell: ({ row }) => renderComponent(SourceCell, { source: row.original.src }),
       });
     }
@@ -434,7 +434,7 @@
       cols.push({
         id: "model",
         accessorKey: "model",
-        header: "Model",
+        header: "Модель",
         cell: ({ row }) =>
           renderComponent(ModelLink, { model: row.original.model }),
       });
@@ -444,19 +444,19 @@
       {
         id: "task",
         accessorKey: "task",
-        header: "Task",
+        header: "Задача",
         cell: ({ row }) => row.original.task || "-",
       },
       {
         id: "req_path",
         accessorKey: "req_path",
-        header: "Path",
+        header: "Путь",
         cell: ({ row }) => row.original.req_path || "-",
       },
       {
         id: "resp_status_code",
         accessorKey: "resp_status_code",
-        header: "Status",
+        header: "Статус",
         cell: ({ row }) => String(row.original.resp_status_code || "-"),
       },
       {
@@ -468,7 +468,7 @@
       {
         id: "cached",
         accessorFn: (row) => row.tokens.cache_tokens,
-        header: () => renderComponent(HeaderLabel, { label: "Cached", tooltip: "prompt tokens from cache" }),
+        header: () => renderComponent(HeaderLabel, { label: "Кэшировано", tooltip: "токены промпта из кэша" }),
         cell: ({ row }) =>
           row.original.tokens.cache_tokens > 0
             ? row.original.tokens.cache_tokens.toLocaleString()
@@ -477,19 +477,19 @@
       {
         id: "prompt",
         accessorFn: (row) => row.tokens.input_tokens,
-        header: () => renderComponent(HeaderLabel, { label: "Prompt", tooltip: "whole prompt, cached tokens included" }),
+        header: () => renderComponent(HeaderLabel, { label: "Промпт", tooltip: "весь промпт, включая кэшированные токены" }),
         cell: ({ row }) => row.original.tokens.input_tokens.toLocaleString(),
       },
       {
         id: "generated",
         accessorFn: (row) => row.tokens.output_tokens,
-        header: "Generated",
+        header: "Сгенерировано",
         cell: ({ row }) => row.original.tokens.output_tokens.toLocaleString(),
       },
       {
         id: "drafted",
         accessorFn: (row) => row.tokens.draft_tokens,
-        header: () => renderComponent(HeaderLabel, { label: "Drafted", tooltip: "acceptance rate (accepted/drafted)" }),
+        header: () => renderComponent(HeaderLabel, { label: "Черновые", tooltip: "доля принятых (принято/черновые)" }),
         cell: ({ row }) =>
           formatDrafted(row.original.tokens.draft_tokens, row.original.tokens.draft_acc_tokens),
       },
@@ -501,9 +501,9 @@
             : -1,
         header: () =>
           renderComponent(HeaderLabel, {
-            label: "Accepted/Round",
+            label: "Принято/раунд",
             tooltip:
-              "accepted draft tokens per speculative decoding round (only servers that report rounds fill this)",
+              "принятых черновых токенов на раунд спекулятивного декодирования (заполняется только серверами, сообщающими число раундов)",
           }),
         cell: ({ row }) =>
           formatPerRound(row.original.tokens.draft_acc_tokens, row.original.tokens.draft_rounds),
@@ -514,9 +514,9 @@
           row.tokens.draft_rounds > 0 ? row.tokens.draft_tokens / row.tokens.draft_rounds : -1,
         header: () =>
           renderComponent(HeaderLabel, {
-            label: "Drafted/Round",
+            label: "Черновик/раунд",
             tooltip:
-              "drafted tokens per speculative decoding round (only servers that report rounds fill this)",
+              "черновых токенов на раунд спекулятивного декодирования (заполняется только серверами, сообщающими число раундов)",
           }),
         cell: ({ row }) =>
           formatPerRound(row.original.tokens.draft_tokens, row.original.tokens.draft_rounds),
@@ -526,8 +526,8 @@
         accessorKey: "tokens.queue_ms",
         header: () =>
           renderComponent(HeaderLabel, {
-            label: "Queue",
-            tooltip: "time the request waited in the server queue before processing (only gufo reports this)",
+            label: "Очередь",
+            tooltip: "время ожидания запроса в очереди сервера до обработки (сообщает только gufo)",
           }),
         cell: ({ row }) =>
           row.original.tokens.queue_ms < 0
@@ -539,8 +539,8 @@
         accessorKey: "tokens.cache_restore_ms",
         header: () =>
           renderComponent(HeaderLabel, {
-            label: "KV restore",
-            tooltip: "KV-cache state restored before prefill (only gufo reports this)",
+            label: "Восстановление KV",
+            tooltip: "состояние KV-кэша, восстановленное перед обработкой промпта (сообщает только gufo)",
           }),
         cell: ({ row }) =>
           row.original.tokens.cache_restore_ms < 0
@@ -552,8 +552,8 @@
         accessorKey: "tokens.prompt_ms",
         header: () =>
           renderComponent(HeaderLabel, {
-            label: "Prefill time",
-            tooltip: "server-reported prefill duration (only servers that report phase timings fill this)",
+            label: "Время обработки",
+            tooltip: "время обработки промпта, сообщённое сервером (заполняется только серверами, сообщающими тайминги фаз)",
           }),
         cell: ({ row }) =>
           row.original.tokens.prompt_ms < 0
@@ -565,8 +565,8 @@
         accessorKey: "tokens.decode_ms",
         header: () =>
           renderComponent(HeaderLabel, {
-            label: "Decode time",
-            tooltip: "server-reported decode duration (only servers that report phase timings fill this)",
+            label: "Время генерации",
+            tooltip: "время генерации, сообщённое сервером (заполняется только серверами, сообщающими тайминги фаз)",
           }),
         cell: ({ row }) =>
           row.original.tokens.decode_ms < 0
@@ -576,24 +576,24 @@
       {
         id: "prompt_speed",
         accessorFn: (row) => row.tokens.prompt_per_second,
-        header: "Prefill",
+        header: "Обработка промпта",
         cell: ({ row }) => formatSpeed(row.original.tokens.prompt_per_second),
       },
       {
         id: "gen_speed",
         accessorFn: (row) => row.tokens.tokens_per_second,
-        header: "Decode",
+        header: "Генерация",
         cell: ({ row }) => formatSpeed(row.original.tokens.tokens_per_second),
       },
       {
         id: "duration",
         accessorKey: "duration_ms",
-        header: "Duration",
+        header: "Длительность",
         cell: ({ row }) => formatDuration(row.original.duration_ms),
       },
       {
         id: "capture",
-        header: "Capture",
+        header: "Захват",
         enableSorting: false,
         cell: ({ row }) =>
           renderComponent(ViewCaptureButton, {
@@ -606,7 +606,7 @@
       },
       {
         id: "meta",
-        header: "Meta",
+        header: "Метаданные",
         enableSorting: false,
         cell: ({ row }) =>
           renderComponent(MetaCell, { metadata: row.original.metadata }),
@@ -785,7 +785,7 @@
   }
 
   function formatInflightElapsed(request: InflightRequestEntry, nowMs: number): string {
-    return `${(liveElapsedMs(request.elapsed_ms, request.client_received_at_ms, nowMs) / 1000).toFixed(2)}s`;
+    return `${(liveElapsedMs(request.elapsed_ms, request.client_received_at_ms, nowMs) / 1000).toFixed(2)}с`;
   }
 
   function toggleInflightColumn(id: string, visible: boolean) {
@@ -832,9 +832,9 @@
 {#if showInflight}
 <Card.Root class="relative p-3">
   <div class="flex items-center gap-2 pr-16 text-sm">
-    <span class="text-muted-foreground text-xs uppercase tracking-wider">In-flight Requests</span>
+    <span class="text-muted-foreground text-xs uppercase tracking-wider">Активные запросы</span>
     <span>
-      <span class="font-semibold">{inflightRequests.length}</span> active
+      <span class="font-semibold">{inflightRequests.length}</span> активных
     </span>
   </div>
 
@@ -842,13 +842,13 @@
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         class="text-muted-foreground hover:bg-muted inline-flex size-6 items-center justify-center rounded-full"
-        title="Select in-flight columns"
+        title="Выбрать столбцы активных запросов"
       >
         <Columns3 class="size-4" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Content align="end" class="min-w-[18rem] max-h-[60vh] overflow-y-auto p-0">
         <DropdownMenu.Label class="text-muted-foreground border-b px-3 py-2 text-xs font-medium uppercase tracking-wider">
-          Columns <span class="text-[10px] normal-case tracking-normal">(drag to reorder)</span>
+          Столбцы <span class="text-[10px] normal-case tracking-normal">(перетащите, чтобы изменить порядок)</span>
         </DropdownMenu.Label>
         {#each inflightColumnOrder as columnId (columnId)}
           <div
@@ -856,7 +856,7 @@
             draggable="true"
             role="button"
             tabindex="-1"
-            aria-label="Drag to reorder {inflightColumnLabelMap[columnId] ?? columnId}"
+            aria-label="Перетащите, чтобы изменить порядок: {inflightColumnLabelMap[columnId] ?? columnId}"
             ondragstart={(event) => handleInflightColDragStart(event, columnId)}
             ondragover={(event) => handleInflightColDragOver(event, columnId)}
             ondrop={handleInflightColDrop}
@@ -881,7 +881,7 @@
       size="icon-xs"
       class="text-muted-foreground rounded-full"
       onclick={() => setInflightOpen(!inflightOpen)}
-      title={inflightOpen ? "Hide in-flight requests" : "Show in-flight requests"}
+      title={inflightOpen ? "Скрыть активные запросы" : "Показать активные запросы"}
     >
       {#if inflightOpen}
         <X />
@@ -931,7 +931,7 @@
                       {#if request.job}
                         <span
                           class="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs whitespace-nowrap tabular-nums"
-                          title="Background job {request.job.id}"
+                          title="Фоновое задание {request.job.id}"
                         >
                           {jobStatus(request.job)}
                         </span>
@@ -954,7 +954,7 @@
           {:else}
             <Table.Row>
               <Table.Cell colspan={Math.max(visibleInflightColumns.length, 1)} class="text-muted-foreground py-4 text-center text-sm">
-                No in-flight requests
+                Нет активных запросов
               </Table.Cell>
             </Table.Row>
           {/each}
@@ -979,7 +979,7 @@
       <button
         type="button"
         class="hover:bg-muted inline-flex size-7 items-center justify-center rounded-[min(var(--radius-md),12px)]"
-        title="Export as markdown"
+        title="Экспортировать в Markdown"
         onclick={openExport}
       >
         <Download class="size-4" />
@@ -990,7 +990,7 @@
           class="hover:bg-muted relative inline-flex size-7 items-center justify-center rounded-[min(var(--radius-md),12px)] {filterOpen
             ? 'bg-muted'
             : ''}"
-          title={filterOpen ? "Hide filters" : "Show filters"}
+          title={filterOpen ? "Скрыть фильтры" : "Показать фильтры"}
           aria-expanded={filterOpen}
           onclick={() => setFilterOpen(!filterOpen)}
         >
@@ -1006,13 +1006,13 @@
       <DropdownMenu.Root>
         <DropdownMenu.Trigger
           class="hover:bg-muted inline-flex size-7 items-center justify-center rounded-[min(var(--radius-md),12px)]"
-          title="Select columns"
+          title="Выбрать столбцы"
         >
           <Columns3 class="size-4" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Content align="end" class="min-w-[18rem] max-h-[60vh] overflow-y-auto p-0">
           <DropdownMenu.Label class="text-muted-foreground border-b px-3 py-2 text-xs font-medium uppercase tracking-wider">
-            Columns <span class="text-[10px] normal-case tracking-normal">(drag to reorder)</span>
+            Столбцы <span class="text-[10px] normal-case tracking-normal">(перетащите, чтобы изменить порядок)</span>
           </DropdownMenu.Label>
           {#each menuColumnIds as columnId (columnId)}
             {@const column = table.getColumn(columnId)}
@@ -1021,7 +1021,7 @@
               draggable="true"
               role="button"
               tabindex="-1"
-              aria-label="Drag to reorder {columnLabelMap[columnId] ?? columnId}"
+              aria-label="Перетащите, чтобы изменить порядок: {columnLabelMap[columnId] ?? columnId}"
               ondragstart={(e) => handleColDragStart(e, columnId)}
               ondragover={(e) => handleColDragOver(e, columnId)}
               ondrop={handleColDrop}
@@ -1113,7 +1113,7 @@
     {#if showPagination && total > 0}
       <div class="flex items-center justify-between gap-2 border-t px-4 py-2 text-sm">
         <span class="text-muted-foreground text-xs">
-          Page {page} of {pageCount} · {total} total
+          Страница {page} из {pageCount} · всего {total}
         </span>
         <div class="flex items-center gap-1">
           <Button
@@ -1121,7 +1121,7 @@
             size="icon-sm"
             onclick={() => setServerPage(1)}
             disabled={page <= 1}
-            title="First page"
+            title="Первая страница"
           >
             <ChevronsLeft />
           </Button>
@@ -1130,7 +1130,7 @@
             size="icon-sm"
             onclick={() => setServerPage(page - 1)}
             disabled={page <= 1}
-            title="Previous page"
+            title="Предыдущая страница"
           >
             <ChevronLeft />
           </Button>
@@ -1150,7 +1150,7 @@
             size="icon-sm"
             onclick={() => setServerPage(page + 1)}
             disabled={page >= pageCount}
-            title="Next page"
+            title="Следующая страница"
           >
             <ChevronRight />
           </Button>
@@ -1159,7 +1159,7 @@
             size="icon-sm"
             onclick={() => setServerPage(pageCount)}
             disabled={page >= pageCount}
-            title="Last page"
+            title="Последняя страница"
           >
             <ChevronsRight />
           </Button>

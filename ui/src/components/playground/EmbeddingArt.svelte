@@ -6,9 +6,9 @@
 
   // three.js is large, so only load it once someone opens this view.
   const pictures = {
-    bouquet: { label: "Bouquet", load: () => import("../../lib/embeddingBouquetScene") },
-    forest: { label: "Forest", load: () => import("../../lib/embeddingForestScene") },
-    city: { label: "City", load: () => import("../../lib/embeddingCityScene") },
+    bouquet: { label: "Букет", load: () => import("../../lib/embeddingBouquetScene") },
+    forest: { label: "Лес", load: () => import("../../lib/embeddingForestScene") },
+    city: { label: "Город", load: () => import("../../lib/embeddingCityScene") },
   };
   type Picture = keyof typeof pictures;
 
@@ -29,26 +29,28 @@
   <EmbeddingArtCanvas
     {artwork}
     {picture}
+    name={pictures[picture].label}
     {helpId}
     load={pictures[picture].load}
-    label={split ? "Embedding A" : undefined}
-    placeholder={loading ? "Embedding..." : "Embed text to visualize it."}
+    label={split ? "Эмбеддинг A" : undefined}
+    placeholder={loading ? "Вычисление эмбеддинга..." : "Введите текст, чтобы визуализировать его."}
   />
   {#if split}
     <EmbeddingArtCanvas
       artwork={hasComparison ? artwork : undefined}
       comparison
       {picture}
+      name={pictures[picture].label}
       {helpId}
       load={pictures[picture].load}
-      label="Embedding B"
-      placeholder={comparisonLoading ? "Embedding..." : "Embed a second text to compare."}
+      label="Эмбеддинг B"
+      placeholder={comparisonLoading ? "Вычисление эмбеддинга..." : "Введите второй текст для сравнения."}
     />
   {/if}
   {#if artwork}
     <div class="absolute top-2 left-2 z-10">
       <Select.Root type="single" value={picture} onValueChange={(v) => v && pictureStore.set(v as Picture)}>
-        <Select.Trigger class="bg-background/80 dark:bg-background/80 h-8 w-32" aria-label="Visualization style">
+        <Select.Trigger class="bg-background/80 dark:bg-background/80 h-8 w-32" aria-label="Стиль визуализации">
           {pictures[picture].label}
         </Select.Trigger>
         <Select.Content>
@@ -62,6 +64,6 @@
 </div>
 {#if artwork}
   <div id={helpId} class="text-muted-foreground pt-2 text-center text-xs">
-    Rotate with drag or arrow keys · Zoom with scroll, pinch, or +/−
+    Вращайте перетаскиванием или стрелками · Масштабируйте прокруткой, жестом или +/−
   </div>
 {/if}
