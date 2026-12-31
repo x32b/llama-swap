@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { ChartNoAxesCombined, Table2 } from "@lucide/svelte";
+  import { ChartNoAxesCombined, Stethoscope, Table2 } from "@lucide/svelte";
   import type { ActivityDiagnostics, ActivityLogEntry, ActivityOverview, ActivityWindow, RecordedActivityModel } from "../lib/types";
   import { activityRevision, getActivity, getActivityDiagnostics, getActivityOverview, inflightRequestEntries } from "../stores/api";
   import { connectionState } from "../stores/theme";
@@ -144,7 +144,7 @@
   <div class="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b pb-3">
     <Tabs.List aria-label="Представления активности">
       <Tabs.Trigger value="graphs"><ChartNoAxesCombined class="size-4" /> Графики</Tabs.Trigger>
-      <Tabs.Trigger value="diagnostics">Диагностика</Tabs.Trigger>
+      <Tabs.Trigger value="diagnostics"><Stethoscope class="size-4" /> Диагностика</Tabs.Trigger>
       <Tabs.Trigger value="table"><Table2 class="size-4" /> Таблица</Tabs.Trigger>
     </Tabs.List>
 
