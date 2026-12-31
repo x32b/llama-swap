@@ -44,7 +44,7 @@
   }
 
   function acceleratorTitle(accelerator: HardwareAccelerator): string {
-    return accelerator.model ?? `${titleCase(accelerator.kind)} ${accelerator.index + 1}`;
+    return accelerator.model ?? `${acceleratorKindLabel(accelerator.kind)} ${accelerator.index + 1}`;
   }
 
   function environmentLabel(snapshot: HardwareSnapshot): string {
@@ -62,6 +62,15 @@
     return MEMORY_KIND_LABELS[kind] ?? titleCase(kind);
   }
 
+  const ACCELERATOR_KIND_LABELS: Partial<Record<HardwareAccelerator["kind"], string>> = {
+    gpu: "GPU",
+    npu: "NPU",
+  };
+
+  function acceleratorKindLabel(kind: HardwareAccelerator["kind"]): string {
+    return ACCELERATOR_KIND_LABELS[kind] ?? titleCase(kind);
+  }
+
   function driverLabel(accelerator: HardwareAccelerator): string {
     return accelerator.driver
       ? [accelerator.driver.name, accelerator.driver.version].filter(Boolean).join(" ") || "Не обнаружено"
@@ -77,7 +86,7 @@
   function acceleratorSummary(accelerator: HardwareAccelerator): string[] {
     return [
       `Ускоритель ${accelerator.index + 1}: ${acceleratorTitle(accelerator)}`,
-      `  Тип: ${titleCase(accelerator.kind)}`,
+      `  Тип: ${acceleratorKindLabel(accelerator.kind)}`,
       `  Производитель: ${shown(accelerator.vendor)}`,
       `  Архитектура: ${shown(accelerator.architecture)}`,
       `  Память: ${accelerator.memory.capacity_bytes ? formatCapacity(accelerator.memory.capacity_bytes) : "Не обнаружено"} (${memoryKindLabel(accelerator.memory.kind)})`,
@@ -191,7 +200,7 @@
                 <article class="rounded-md border bg-muted/20 p-3">
                   <div class="mb-3">
                     <h5 class="font-medium">{acceleratorTitle(accelerator)}</h5>
-                    <p class="text-xs text-muted-foreground">{shown(accelerator.vendor)} · {titleCase(accelerator.kind)}</p>
+                    <p class="text-xs text-muted-foreground">{shown(accelerator.vendor)} · {acceleratorKindLabel(accelerator.kind)}</p>
                   </div>
                   <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
                     <dt class="text-muted-foreground">Архитектура</dt><dd>{shown(accelerator.architecture)}</dd>
