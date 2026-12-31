@@ -225,3 +225,38 @@ export function shortGpuName(name: string): string {
     .replace(/^AMD\s+(Radeon\s+)?/i, "Radeon ")
     .trim();
 }
+
+const GPU_VENDOR_ORDER = ["nvidia", "amd", "intel", "apple"];
+const GPU_VENDOR_PATTERNS: [RegExp, string][] = [
+  [/nvidia/i, "nvidia"],
+  [/amd|radeon|ati/i, "amd"],
+  [/intel/i, "intel"],
+  [/apple/i, "apple"],
+];
+
+/** The vendor group a GPU name belongs to, used to keep each vendor's indices together. */
+export function gpuVendor(name: string): string {
+  const trimmed = name.trim();
+  for (const [pattern, vendor] of GPU_VENDOR_PATTERNS) {
+    if (pattern.test(trimmed)) return vendor;
+  }
+  return trimmed.toLowerCase().split(/\s+/)[0] || "other";
+}
+
+/** Orders GPUs by vendor group, then by the index their source reports. */
+export function compareGpus(
+  a: Pick<PerfDevice, "name" | "index" | "id">,
+  b: Pick<PerfDevice, "name" | "index" | "id">
+): number {
+  const va = gpuVendor(a.name);
+  const vb = gpuVendor(b.name);
+  if (va !== vb) {
+    const ra = GPU_VENDOR_ORDER.indexOf(va);
+    const rb = GPU_VENDOR_ORDER.indexOf(vb);
+    const rankA = ra < 0 ? GPU_VENDOR_ORDER.length : ra;
+    const rankB = rb < 0 ? GPU_VENDOR_ORDER.length : rb;
+    if (rankA !== rankB) return rankA - rankB;
+    return va.localeCompare(vb);
+  }
+  return a.index - b.index || a.id.localeCompare(b.id);
+}

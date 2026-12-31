@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   combine,
+  compareGpus,
   current,
   emptyStore,
   formatRate,
@@ -97,6 +98,23 @@ describe("formatting", () => {
     expect(formatRate(964)).toBe("964 Б/с");
     expect(formatRate(3100)).toBe("3.1 кБ/с");
     expect(formatRate(250_000)).toBe("250 кБ/с");
+  });
+
+  it("compareGpus groups vendors before sorting by index", () => {
+    const gpus = [
+      { id: "amd0", name: "AMD Radeon(TM) 780M", index: 0 },
+      { id: "nvidia1", name: "NVIDIA GeForce RTX 4090", index: 1 },
+      { id: "nvidia0", name: "NVIDIA GeForce RTX 3090", index: 0 },
+      { id: "amd1", name: "AMD Radeon RX 7900 XTX", index: 1 },
+      { id: "intel0", name: "Intel(R) Arc(TM) A770", index: 0 },
+    ];
+    expect(gpus.sort(compareGpus).map((g) => g.id)).toEqual([
+      "nvidia0",
+      "nvidia1",
+      "amd0",
+      "amd1",
+      "intel0",
+    ]);
   });
 
   it("shortGpuName drops vendor prefixes", () => {

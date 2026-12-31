@@ -25,6 +25,7 @@
     formatRate,
     niceMax,
     shortGpuName,
+    compareGpus,
   } from "../lib/perfData";
   import TimeChart, { type ChartSeries } from "../components/perf/TimeChart.svelte";
   import CpuHeatmap from "../components/perf/CpuHeatmap.svelte";
@@ -113,7 +114,7 @@
   const devices = $derived([...store.devices.values()]);
   const byKind = (kind: string) =>
     devices.filter((d) => d.kind === kind).sort((a, b) => a.index - b.index || a.id.localeCompare(b.id));
-  const gpus = $derived(byKind("gpu"));
+  const gpus = $derived(devices.filter((d) => d.kind === "gpu").sort(compareGpus));
   const cpus = $derived(byKind("cpu"));
   // virtual interfaces carry traffic that is also counted on a physical one
   // (Windows names them "Tailscale" and, for Hyper-V and WSL, "vEthernet (...)")
@@ -368,11 +369,8 @@
               <!-- dimmed while off: the charts are old readings -->
               <div class={["gpu-row transition-opacity", r.off && "opacity-50"]}>
                 <div class="min-w-0">
-                  <div class="flex items-baseline gap-2">
-                    <span class="whitespace-nowrap text-sm font-semibold tabular-nums">{r.dev.index}</span>
-                    <span class="break-words text-sm text-muted-foreground" title={r.dev.name}
-                      >{shortGpuName(r.dev.name)}</span
-                    >
+                  <div class="break-words text-sm font-semibold" title={r.dev.name}>
+                    {shortGpuName(r.dev.name)}
                   </div>
                   <div class="truncate font-mono text-[10px] text-muted-foreground/70" title={r.dev.id}>
                     {r.dev.id}
