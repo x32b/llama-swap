@@ -6,6 +6,9 @@
   let { models }: { models: ActivityOverview["models"] } = $props();
 
   const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 2 });
+  // Three significant digits cap the numeric part at four characters, so the
+  // total fits inside the donut hole at any magnitude.
+  const compactTotal = new Intl.NumberFormat(undefined, { notation: "compact", maximumSignificantDigits: 3 });
   const integer = new Intl.NumberFormat();
   const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
   const palette = ["#448ce9", "#d98b3e", "#24aa93", "#8e7be8", "#d671a6", "#a3b848"];
@@ -66,7 +69,7 @@
         </g>
       </svg>
       <div class="flex flex-col items-center justify-center">
-        <span class="text-xl font-semibold tabular-nums">{compact.format(total)}</span>
+        <span class="text-xl font-semibold tabular-nums">{compactTotal.format(total)}</span>
         <span class="text-muted-foreground text-[10px]">токенов</span>
       </div>
     </div>
